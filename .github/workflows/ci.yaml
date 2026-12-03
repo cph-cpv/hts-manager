@@ -13,7 +13,7 @@ permissions:
 
 env:
     REGISTRY: ghcr.io
-    NODE_VERSION: 22
+    NODE_VERSION: 24
     PNPM_VERSION: 11.5.2
 
 jobs:

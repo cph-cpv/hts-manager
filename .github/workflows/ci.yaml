@@ -62,7 +62,7 @@ jobs:
               run: pnpm typecheck
 
     check-test:
-        name: CI / Test
+        name: Test
         runs-on: ubuntu-24.04
         if: github.event_name == 'pull_request'
         steps:

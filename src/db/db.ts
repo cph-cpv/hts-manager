@@ -31,3 +31,8 @@ export function getDb(): DB {
   db ??= openDatabase()
   return db
 }
+
+/** Throw if the application database cannot answer a trivial query. */
+export function pingDatabase(): void {
+  getDb().prepare('SELECT 1').get()
+}

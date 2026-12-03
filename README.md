@@ -70,6 +70,35 @@ Set `HTSM_FASTQ_SYMLINK_PATH` to maintain a CLC-compatible view of the FASTQ
 files in `HTSM_SCAN_PATH`. The view is updated automatically as runs and
 analyses change.
 
+## Health probes
+
+hts-manager has two probe endpoints for Kubernetes. They need no session.
+
+| Path | Returns 200 when | Returns 503 when |
+| --- | --- | --- |
+| `/livez` | The server responds. It checks nothing else. | — |
+| `/readyz` | The SQLite database answers a query. | The database query fails. |
+
+`/readyz` does not check `HTSM_SCAN_PATH` or Virtool. During an outage of
+either, the UI stays available to show status and errors.
+
+Example probe configuration (set the timings for your deployment):
+
+```yaml
+livenessProbe:
+  httpGet:
+    path: /livez
+    port: 3000
+  periodSeconds: 30
+  failureThreshold: 3
+readinessProbe:
+  httpGet:
+    path: /readyz
+    port: 3000
+  periodSeconds: 10
+  failureThreshold: 3
+```
+
 ## Development
 
 ```bash

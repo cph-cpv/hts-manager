@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ReadyzRouteImport } from './routes/readyz'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LivezRouteImport } from './routes/livez'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RunsRunIdRouteImport } from './routes/runs.$runId'
@@ -17,9 +19,19 @@ import { Route as AppRunsRouteImport } from './routes/_app.runs'
 import { Route as AppFilesRouteImport } from './routes/_app.files'
 import { Route as ApiFilesIdDownloadRouteImport } from './routes/api.files.$id.download'
 
+const ReadyzRoute = ReadyzRouteImport.update({
+  id: '/readyz',
+  path: '/readyz',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LivezRoute = LivezRouteImport.update({
+  id: '/livez',
+  path: '/livez',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -54,7 +66,9 @@ const ApiFilesIdDownloadRoute = ApiFilesIdDownloadRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/livez': typeof LivezRoute
   '/login': typeof LoginRoute
+  '/readyz': typeof ReadyzRoute
   '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
   '/runs/$runId': typeof RunsRunIdRoute
@@ -62,7 +76,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/livez': typeof LivezRoute
   '/login': typeof LoginRoute
+  '/readyz': typeof ReadyzRoute
   '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
   '/runs/$runId': typeof RunsRunIdRoute
@@ -72,7 +88,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/livez': typeof LivezRoute
   '/login': typeof LoginRoute
+  '/readyz': typeof ReadyzRoute
   '/_app/files': typeof AppFilesRoute
   '/_app/runs': typeof AppRunsRoute
   '/runs/$runId': typeof RunsRunIdRoute
@@ -82,7 +100,9 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/livez'
     | '/login'
+    | '/readyz'
     | '/files'
     | '/runs'
     | '/runs/$runId'
@@ -90,7 +110,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/livez'
     | '/login'
+    | '/readyz'
     | '/files'
     | '/runs'
     | '/runs/$runId'
@@ -99,7 +121,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
+    | '/livez'
     | '/login'
+    | '/readyz'
     | '/_app/files'
     | '/_app/runs'
     | '/runs/$runId'
@@ -109,18 +133,34 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  LivezRoute: typeof LivezRoute
   LoginRoute: typeof LoginRoute
+  ReadyzRoute: typeof ReadyzRoute
   RunsRunIdRoute: typeof RunsRunIdRoute
   ApiFilesIdDownloadRoute: typeof ApiFilesIdDownloadRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/readyz': {
+      id: '/readyz'
+      path: '/readyz'
+      fullPath: '/readyz'
+      preLoaderRoute: typeof ReadyzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/livez': {
+      id: '/livez'
+      path: '/livez'
+      fullPath: '/livez'
+      preLoaderRoute: typeof LivezRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -183,7 +223,9 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  LivezRoute: LivezRoute,
   LoginRoute: LoginRoute,
+  ReadyzRoute: ReadyzRoute,
   RunsRunIdRoute: RunsRunIdRoute,
   ApiFilesIdDownloadRoute: ApiFilesIdDownloadRoute,
 }

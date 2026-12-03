@@ -6,22 +6,18 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { authMiddleware } from '../server/auth-middleware'
-import {
-  countFiles,
-  getFilesForRun,
-  searchFiles,
-} from '../db/files'
-import {
-  getRunState,
-  listRunStates,
-} from '../db/runs'
+import { listRunStates } from '../db/runs'
 import {
   requestUpload as requestUploadRow,
   requestUploadForRun as requestUploadForRunRows,
 } from '../db/uploads'
-import type { FileWithRun } from '../db/files'
-import type { RunState, RunSummary } from '../db/runs'
-import { listAnalysesByRun, type AnalysisSummary } from '../db/analyses'
+import type { RunSummary } from '../db/runs'
+import {
+  getRun as getRunWorkflow,
+  listFiles as listFilesWorkflow,
+  type GetRunResult,
+  type ListFilesResult,
+} from './files'
 
 const listInput = z
   .object({
@@ -32,23 +28,11 @@ const listInput = z
   })
   .optional()
 
-/** A page of files plus the total count matching the filter (for pagination). */
-export type ListFilesResult = {
-  files: FileWithRun[]
-  total: number
-}
-
 /** Search visible files by name (paginated, newest run first) and report the total. */
 export const listFiles = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .validator((data: unknown) => listInput.parse(data))
-  .handler(async ({ data }): Promise<ListFilesResult> => {
-    const options = data ?? {}
-    return {
-      files: searchFiles(options),
-      total: countFiles({ q: options.q, includeUndetermined: options.includeUndetermined }),
-    }
-  })
+  .handler(async ({ data }): Promise<ListFilesResult> => listFilesWorkflow(data ?? {}))
 
 /** All runs ordered newest-first with file counts. */
 export const listRuns = createServerFn({ method: 'GET' })
@@ -57,26 +41,11 @@ export const listRuns = createServerFn({ method: 'GET' })
 
 const runInput = z.object({ runId: z.number().int().positive() })
 
-/** A single run plus its files, or `run: null` when the id is unknown. */
-export type GetRunResult = {
-  run: RunState | null
-  analyses: AnalysisSummary[]
-  files: FileWithRun[]
-}
-
 /** Fetch one run and its files for the run detail page. */
 export const getRun = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .validator((data: unknown) => runInput.parse(data))
-  .handler(async ({ data }): Promise<GetRunResult> => {
-    const run = getRunState(data.runId)
-    if (!run) return { run: null, analyses: [], files: [] }
-    return {
-      run,
-      analyses: listAnalysesByRun(data.runId),
-      files: getFilesForRun(data.runId),
-    }
-  })
+  .handler(async ({ data }): Promise<GetRunResult> => getRunWorkflow(data.runId))
 
 /**
  * Queue every not-yet-uploaded file in a run (whole-run upload). Returns how many

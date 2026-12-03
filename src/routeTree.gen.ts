@@ -15,8 +15,15 @@ import { Route as LivezRouteImport } from './routes/livez'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RunsRunIdRouteImport } from './routes/runs.$runId'
+import { Route as ApiStatusRouteImport } from './routes/api.status'
+import { Route as ApiScanRouteImport } from './routes/api.scan'
 import { Route as AppRunsRouteImport } from './routes/_app.runs'
 import { Route as AppFilesRouteImport } from './routes/_app.files'
+import { Route as ApiRunsIndexRouteImport } from './routes/api.runs.index'
+import { Route as ApiFilesIndexRouteImport } from './routes/api.files.index'
+import { Route as ApiRunsRunIdIndexRouteImport } from './routes/api.runs.$runId.index'
+import { Route as ApiRunsRunIdUploadRouteImport } from './routes/api.runs.$runId.upload'
+import { Route as ApiFilesIdUploadRouteImport } from './routes/api.files.$id.upload'
 import { Route as ApiFilesIdDownloadRouteImport } from './routes/api.files.$id.download'
 
 const ReadyzRoute = ReadyzRouteImport.update({
@@ -48,6 +55,16 @@ const RunsRunIdRoute = RunsRunIdRouteImport.update({
   path: '/runs/$runId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStatusRoute = ApiStatusRouteImport.update({
+  id: '/api/status',
+  path: '/api/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScanRoute = ApiScanRouteImport.update({
+  id: '/api/scan',
+  path: '/api/scan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRunsRoute = AppRunsRouteImport.update({
   id: '/runs',
   path: '/runs',
@@ -57,6 +74,31 @@ const AppFilesRoute = AppFilesRouteImport.update({
   id: '/files',
   path: '/files',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiRunsIndexRoute = ApiRunsIndexRouteImport.update({
+  id: '/api/runs/',
+  path: '/api/runs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFilesIndexRoute = ApiFilesIndexRouteImport.update({
+  id: '/api/files/',
+  path: '/api/files/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRunsRunIdIndexRoute = ApiRunsRunIdIndexRouteImport.update({
+  id: '/api/runs/$runId/',
+  path: '/api/runs/$runId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRunsRunIdUploadRoute = ApiRunsRunIdUploadRouteImport.update({
+  id: '/api/runs/$runId/upload',
+  path: '/api/runs/$runId/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFilesIdUploadRoute = ApiFilesIdUploadRouteImport.update({
+  id: '/api/files/$id/upload',
+  path: '/api/files/$id/upload',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiFilesIdDownloadRoute = ApiFilesIdDownloadRouteImport.update({
   id: '/api/files/$id/download',
@@ -71,8 +113,15 @@ export interface FileRoutesByFullPath {
   '/readyz': typeof ReadyzRoute
   '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
+  '/api/scan': typeof ApiScanRoute
+  '/api/status': typeof ApiStatusRoute
   '/runs/$runId': typeof RunsRunIdRoute
+  '/api/files/': typeof ApiFilesIndexRoute
+  '/api/runs/': typeof ApiRunsIndexRoute
   '/api/files/$id/download': typeof ApiFilesIdDownloadRoute
+  '/api/files/$id/upload': typeof ApiFilesIdUploadRoute
+  '/api/runs/$runId/upload': typeof ApiRunsRunIdUploadRoute
+  '/api/runs/$runId/': typeof ApiRunsRunIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -81,8 +130,15 @@ export interface FileRoutesByTo {
   '/readyz': typeof ReadyzRoute
   '/files': typeof AppFilesRoute
   '/runs': typeof AppRunsRoute
+  '/api/scan': typeof ApiScanRoute
+  '/api/status': typeof ApiStatusRoute
   '/runs/$runId': typeof RunsRunIdRoute
+  '/api/files': typeof ApiFilesIndexRoute
+  '/api/runs': typeof ApiRunsIndexRoute
   '/api/files/$id/download': typeof ApiFilesIdDownloadRoute
+  '/api/files/$id/upload': typeof ApiFilesIdUploadRoute
+  '/api/runs/$runId/upload': typeof ApiRunsRunIdUploadRoute
+  '/api/runs/$runId': typeof ApiRunsRunIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,8 +149,15 @@ export interface FileRoutesById {
   '/readyz': typeof ReadyzRoute
   '/_app/files': typeof AppFilesRoute
   '/_app/runs': typeof AppRunsRoute
+  '/api/scan': typeof ApiScanRoute
+  '/api/status': typeof ApiStatusRoute
   '/runs/$runId': typeof RunsRunIdRoute
+  '/api/files/': typeof ApiFilesIndexRoute
+  '/api/runs/': typeof ApiRunsIndexRoute
   '/api/files/$id/download': typeof ApiFilesIdDownloadRoute
+  '/api/files/$id/upload': typeof ApiFilesIdUploadRoute
+  '/api/runs/$runId/upload': typeof ApiRunsRunIdUploadRoute
+  '/api/runs/$runId/': typeof ApiRunsRunIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,8 +168,15 @@ export interface FileRouteTypes {
     | '/readyz'
     | '/files'
     | '/runs'
+    | '/api/scan'
+    | '/api/status'
     | '/runs/$runId'
+    | '/api/files/'
+    | '/api/runs/'
     | '/api/files/$id/download'
+    | '/api/files/$id/upload'
+    | '/api/runs/$runId/upload'
+    | '/api/runs/$runId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,8 +185,15 @@ export interface FileRouteTypes {
     | '/readyz'
     | '/files'
     | '/runs'
+    | '/api/scan'
+    | '/api/status'
     | '/runs/$runId'
+    | '/api/files'
+    | '/api/runs'
     | '/api/files/$id/download'
+    | '/api/files/$id/upload'
+    | '/api/runs/$runId/upload'
+    | '/api/runs/$runId'
   id:
     | '__root__'
     | '/'
@@ -126,8 +203,15 @@ export interface FileRouteTypes {
     | '/readyz'
     | '/_app/files'
     | '/_app/runs'
+    | '/api/scan'
+    | '/api/status'
     | '/runs/$runId'
+    | '/api/files/'
+    | '/api/runs/'
     | '/api/files/$id/download'
+    | '/api/files/$id/upload'
+    | '/api/runs/$runId/upload'
+    | '/api/runs/$runId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -136,8 +220,15 @@ export interface RootRouteChildren {
   LivezRoute: typeof LivezRoute
   LoginRoute: typeof LoginRoute
   ReadyzRoute: typeof ReadyzRoute
+  ApiScanRoute: typeof ApiScanRoute
+  ApiStatusRoute: typeof ApiStatusRoute
   RunsRunIdRoute: typeof RunsRunIdRoute
+  ApiFilesIndexRoute: typeof ApiFilesIndexRoute
+  ApiRunsIndexRoute: typeof ApiRunsIndexRoute
   ApiFilesIdDownloadRoute: typeof ApiFilesIdDownloadRoute
+  ApiFilesIdUploadRoute: typeof ApiFilesIdUploadRoute
+  ApiRunsRunIdUploadRoute: typeof ApiRunsRunIdUploadRoute
+  ApiRunsRunIdIndexRoute: typeof ApiRunsRunIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -184,6 +275,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RunsRunIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/status': {
+      id: '/api/status'
+      path: '/api/status'
+      fullPath: '/api/status'
+      preLoaderRoute: typeof ApiStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/scan': {
+      id: '/api/scan'
+      path: '/api/scan'
+      fullPath: '/api/scan'
+      preLoaderRoute: typeof ApiScanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/runs': {
       id: '/_app/runs'
       path: '/runs'
@@ -197,6 +302,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/files'
       preLoaderRoute: typeof AppFilesRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/runs/': {
+      id: '/api/runs/'
+      path: '/api/runs'
+      fullPath: '/api/runs/'
+      preLoaderRoute: typeof ApiRunsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/files/': {
+      id: '/api/files/'
+      path: '/api/files'
+      fullPath: '/api/files/'
+      preLoaderRoute: typeof ApiFilesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/runs/$runId/': {
+      id: '/api/runs/$runId/'
+      path: '/api/runs/$runId'
+      fullPath: '/api/runs/$runId/'
+      preLoaderRoute: typeof ApiRunsRunIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/runs/$runId/upload': {
+      id: '/api/runs/$runId/upload'
+      path: '/api/runs/$runId/upload'
+      fullPath: '/api/runs/$runId/upload'
+      preLoaderRoute: typeof ApiRunsRunIdUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/files/$id/upload': {
+      id: '/api/files/$id/upload'
+      path: '/api/files/$id/upload'
+      fullPath: '/api/files/$id/upload'
+      preLoaderRoute: typeof ApiFilesIdUploadRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/files/$id/download': {
       id: '/api/files/$id/download'
@@ -226,8 +366,15 @@ const rootRouteChildren: RootRouteChildren = {
   LivezRoute: LivezRoute,
   LoginRoute: LoginRoute,
   ReadyzRoute: ReadyzRoute,
+  ApiScanRoute: ApiScanRoute,
+  ApiStatusRoute: ApiStatusRoute,
   RunsRunIdRoute: RunsRunIdRoute,
+  ApiFilesIndexRoute: ApiFilesIndexRoute,
+  ApiRunsIndexRoute: ApiRunsIndexRoute,
   ApiFilesIdDownloadRoute: ApiFilesIdDownloadRoute,
+  ApiFilesIdUploadRoute: ApiFilesIdUploadRoute,
+  ApiRunsRunIdUploadRoute: ApiRunsRunIdUploadRoute,
+  ApiRunsRunIdIndexRoute: ApiRunsRunIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

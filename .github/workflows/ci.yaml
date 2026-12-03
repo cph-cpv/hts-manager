@@ -61,6 +61,27 @@ jobs:
             - name: tsc
               run: pnpm typecheck
 
+    check-test:
+        name: Test
+        runs-on: ubuntu-24.04
+        if: github.event_name == 'pull_request'
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v6
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v6
+              with:
+                  version: ${{ env.PNPM_VERSION }}
+            - name: Setup Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: pnpm
+            - name: Install
+              run: pnpm install --frozen-lockfile
+            - name: Test
+              run: pnpm test
+
     release:
         name: Publish / Release
         runs-on: ubuntu-24.04

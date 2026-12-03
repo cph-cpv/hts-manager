@@ -19,9 +19,10 @@ pnpm dev          # start dev server (http://localhost:3000)
 pnpm build        # production build
 pnpm start        # run production build (.output/server/index.mjs)
 pnpm typecheck    # tsc --noEmit
+pnpm test         # run tests in tests/ (also runs in CI)
 ```
 
-There is no lint or test script configured currently — rely on `pnpm typecheck`.
+There is no lint script. Run `pnpm typecheck` and `pnpm test` before you push.
 
 ## TypeScript
 

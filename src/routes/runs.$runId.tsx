@@ -28,6 +28,7 @@ export const Route = createFileRoute('/runs/$runId')({
 // Run-level columns are redundant here (they live in the header); the lane
 // varies per file within a run, so keep it visible.
 const COLUMN_VISIBILITY: ColumnVisibility = {
+  run: false,
   instrument: false,
   flowcell: false,
   lane: true,

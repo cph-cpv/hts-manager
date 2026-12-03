@@ -23,6 +23,7 @@ import type { ColumnVisibility } from '~/components/ColumnToggle'
 type FileSortKey =
   | 'name'
   | 'size'
+  | 'run_folder'
   | 'run_date'
   | 'instrument'
   | 'flowcell'
@@ -206,7 +207,7 @@ export function FileTable({
     )
   }
 
-  const { instrument, flowcell, lane } = columnVisibility
+  const { run, instrument, flowcell, lane } = columnVisibility
   const sorted = sortFiles(files, sort.key, sort.dir)
 
   return (
@@ -216,6 +217,9 @@ export function FileTable({
           <TableRow>
             <SortableHead label="Name" sortKey="name" current={sort} onSort={onSort} />
             <SortableHead label="Size" sortKey="size" current={sort} onSort={onSort} />
+            {run && (
+              <SortableHead label="Run" sortKey="run_folder" current={sort} onSort={onSort} />
+            )}
             <SortableHead label="Run date" sortKey="run_date" current={sort} onSort={onSort} />
             {instrument && (
               <SortableHead label="Instrument" sortKey="instrument" current={sort} onSort={onSort} />
@@ -237,6 +241,11 @@ export function FileTable({
               <TableCell className="text-muted-foreground">
                 {humanFileSize(file.size)}
               </TableCell>
+              {run && (
+                <TableCell className="text-muted-foreground">
+                  {file.run_folder}
+                </TableCell>
+              )}
               <TableCell>{formatDate(file.run_date)}</TableCell>
               {instrument && (
                 <TableCell className="text-muted-foreground">

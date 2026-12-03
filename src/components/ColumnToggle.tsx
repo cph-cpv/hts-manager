@@ -3,6 +3,7 @@ import { SlidersHorizontalIcon } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 
 const COLUMNS = [
+  { key: 'run', label: 'Run' },
   { key: 'instrument', label: 'Instrument' },
   { key: 'flowcell', label: 'Flowcell' },
   { key: 'lane', label: 'Lane' },
@@ -12,6 +13,7 @@ export type ColumnKey = (typeof COLUMNS)[number]['key']
 export type ColumnVisibility = Record<ColumnKey, boolean>
 
 export const DEFAULT_COLUMN_VISIBILITY: ColumnVisibility = {
+  run: false,
   instrument: false,
   flowcell: false,
   lane: false,

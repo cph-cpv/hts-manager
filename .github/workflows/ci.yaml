@@ -22,7 +22,7 @@ jobs:
         runs-on: ubuntu-24.04
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
             - name: Build
               uses: docker/build-push-action@v7
               with:
@@ -34,7 +34,7 @@ jobs:
         if: github.event_name == 'pull_request'
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   fetch-depth: 0
             - name: Lint
@@ -46,7 +46,7 @@ jobs:
         if: github.event_name == 'pull_request'
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
               with:
@@ -67,7 +67,7 @@ jobs:
         if: github.event_name == 'pull_request'
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
             - name: Setup pnpm
               uses: pnpm/action-setup@v6
               with:
@@ -93,7 +93,7 @@ jobs:
             contents: write
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
             - name: Setup Node.js
               uses: actions/setup-node@v6
               with:
@@ -116,7 +116,7 @@ jobs:
             packages: write
         steps:
             - name: Checkout
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   ref: ${{ needs.release.outputs.git-tag }}
             - name: Setup pnpm

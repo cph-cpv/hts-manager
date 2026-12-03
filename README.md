@@ -99,6 +99,53 @@ readinessProbe:
   failureThreshold: 3
 ```
 
+## HTTP API
+
+Scripts and other tools can use the JSON API under `/api`. The API uses the
+same workflows as the web UI, so the results are the same.
+
+### Authentication
+
+Send the PIN (`HTSM_PIN`) in the `Authorization` header of each request:
+
+```bash
+curl -H "Authorization: Bearer $HTSM_PIN" http://localhost:3000/api/status
+```
+
+The API does not use the session cookie. If the PIN is missing or incorrect,
+the API returns `401`.
+
+### Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/status` | Gets the scan and upload status and the file counts. |
+| `POST` | `/api/scan` | Queues a scan of `HTSM_SCAN_PATH`. Returns `{ "queued": boolean, "reason"?: "already-waiting" \| "no-scan-path" }`. |
+| `GET` | `/api/runs` | Lists all runs, newest first, with file counts. |
+| `GET` | `/api/runs/{runId}` | Gets one run with its analyses and files. |
+| `POST` | `/api/runs/{runId}/upload` | Queues all files in the run that are not uploaded. Returns `{ "queued": number }`. |
+| `GET` | `/api/files` | Searches files. Returns `{ "files": [...], "total": number }`. |
+| `POST` | `/api/files/{id}/upload` | Queues one file for upload. Returns `{ "ok": boolean }`. `ok` is `false` when the file is already queued or uploading. |
+
+`GET /api/files` accepts these query parameters:
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `q` | — | Text to find in the file name. Case is ignored. |
+| `includeUndetermined` | `false` | Set to `true` to include `Undetermined_*` files. |
+| `limit` | `100` | Number of files to return, from 1 to 500. |
+| `offset` | `0` | Number of files to skip. |
+
+### Errors
+
+Errors have a JSON body with an `error` message:
+
+| Status | Cause |
+| --- | --- |
+| `400` | A path or query parameter is not valid. The body also has `issues`. |
+| `401` | The PIN is missing or incorrect. |
+| `404` | The run or file does not exist. |
+
 ## Development
 
 ```bash

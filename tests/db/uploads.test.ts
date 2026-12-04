@@ -37,11 +37,12 @@ test('supports per-file re-uploads without losing prior success', async () => {
     const insertFile = db.prepare(
       `INSERT INTO files
          (id, run_id, path, name, size, upload_requested, uploaded,
-          upload_status, upload_error, uploaded_at, first_seen_at,
-          last_scanned_at)
+          upload_status, upload_error, uploaded_at, virtool_upload_id,
+          first_seen_at, last_scanned_at)
        VALUES
          (@id, 1, @path, @name, 100, @upload_requested, @uploaded,
-          @upload_status, @upload_error, @uploaded_at, @first_seen_at,
+          @upload_status, @upload_error, @uploaded_at, @virtool_upload_id,
+          @first_seen_at,
           '2026-09-01T00:00:00.000Z')`,
     )
 
@@ -54,6 +55,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
       upload_status: 'uploaded',
       upload_error: null,
       uploaded_at: '2026-09-01T00:00:00.000Z',
+      virtool_upload_id: 41,
       first_seen_at: '2026-09-01T00:00:00.000Z',
     })
     insertFile.run({
@@ -65,6 +67,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
       upload_status: 'queued',
       upload_error: null,
       uploaded_at: null,
+      virtool_upload_id: null,
       first_seen_at: '2026-09-02T00:00:00.000Z',
     })
     insertFile.run({
@@ -76,6 +79,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
       upload_status: 'uploading',
       upload_error: null,
       uploaded_at: null,
+      virtool_upload_id: null,
       first_seen_at: '2026-09-03T00:00:00.000Z',
     })
     insertFile.run({
@@ -87,6 +91,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
       upload_status: 'idle',
       upload_error: null,
       uploaded_at: null,
+      virtool_upload_id: null,
       first_seen_at: '2026-09-04T00:00:00.000Z',
     })
 
@@ -94,7 +99,8 @@ test('supports per-file re-uploads without losing prior success', async () => {
     assert.deepEqual(
       db
         .prepare(
-          `SELECT uploaded, upload_status, upload_error, uploaded_at
+          `SELECT uploaded, upload_status, upload_error, uploaded_at,
+                  virtool_upload_id
              FROM files WHERE id = 1`,
         )
         .get(),
@@ -103,6 +109,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
         upload_status: 'queued',
         upload_error: null,
         uploaded_at: '2026-09-01T00:00:00.000Z',
+        virtool_upload_id: 41,
       },
     )
     assert.deepEqual(getAggregateCounts(), {
@@ -118,8 +125,8 @@ test('supports per-file re-uploads without losing prior success', async () => {
     assert.equal(requestUpload(3), false)
     assert.equal(requestUpload(999), false)
 
-    markUploaded(2)
-    markUploaded(3)
+    markUploaded(2, 42)
+    markUploaded(3, 43)
     assert.equal(claimNext()?.id, 1)
 
     setUploading(1)
@@ -128,7 +135,8 @@ test('supports per-file re-uploads without losing prior success', async () => {
     assert.deepEqual(
       db
         .prepare(
-          `SELECT uploaded, upload_status, upload_error, uploaded_at
+          `SELECT uploaded, upload_status, upload_error, uploaded_at,
+                  virtool_upload_id
              FROM files WHERE id = 1`,
         )
         .get(),
@@ -137,6 +145,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
         upload_status: 'error',
         upload_error: 'second attempt failed',
         uploaded_at: '2026-09-01T00:00:00.000Z',
+        virtool_upload_id: 41,
       },
     )
 
@@ -146,10 +155,11 @@ test('supports per-file re-uploads without losing prior success', async () => {
       'error',
     )
 
-    markUploaded(1)
+    markUploaded(1, 44)
     const completed = db
       .prepare(
-        `SELECT uploaded, upload_status, upload_error, uploaded_at
+        `SELECT uploaded, upload_status, upload_error, uploaded_at,
+                virtool_upload_id
            FROM files WHERE id = 1`,
       )
       .get() as {
@@ -157,11 +167,23 @@ test('supports per-file re-uploads without losing prior success', async () => {
       upload_status: string
       upload_error: string | null
       uploaded_at: string | null
+      virtool_upload_id: number | null
     }
     assert.equal(completed.uploaded, 1)
     assert.equal(completed.upload_status, 'uploaded')
     assert.equal(completed.upload_error, null)
     assert.notEqual(completed.uploaded_at, '2026-09-01T00:00:00.000Z')
+    assert.equal(completed.virtool_upload_id, 44)
+    assert.deepEqual(
+      db
+        .prepare('SELECT id, virtool_upload_id FROM files WHERE id IN (2, 3, 4) ORDER BY id')
+        .all(),
+      [
+        { id: 2, virtool_upload_id: 42 },
+        { id: 3, virtool_upload_id: 43 },
+        { id: 4, virtool_upload_id: null },
+      ],
+    )
   } finally {
     db.close()
     rmSync(directory, { recursive: true, force: true })

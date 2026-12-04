@@ -5,6 +5,7 @@ import { addJobsSchema } from './003-add-jobs-schema'
 import { addRunErrorStatus } from './004-add-run-error-status'
 import { addAnalysisLifecycle } from './005-add-analysis-lifecycle'
 import { addUploadRetry } from './006-add-upload-retry'
+import { addVirtoolUploadId } from './007-add-virtool-upload-id'
 import type { Migration } from './types'
 import { nowIso } from '../utils'
 
@@ -15,6 +16,7 @@ const migrations: Migration[] = [
   addRunErrorStatus,
   addAnalysisLifecycle,
   addUploadRetry,
+  addVirtoolUploadId,
 ]
 
 function validateRegistry(): void {

@@ -147,7 +147,7 @@ async function uploadToBlob(instructions: UploadInstructions, row: FileRow): Pro
   }
 }
 
-async function finalizeUpload(uploadId: number): Promise<number> {
+async function finalizeUpload(uploadId: number): Promise<void> {
   const { url, userHandle, apiKey } = getUploadConfig()
   const response = await request(`${url.replace(/\/+$/, '')}/${uploadId}/finalize`, {
     method: 'POST',
@@ -157,7 +157,6 @@ async function finalizeUpload(uploadId: number): Promise<number> {
   if (response.statusCode !== 200) {
     throw responseError('upload finalization', response.statusCode, body)
   }
-  return response.statusCode
 }
 
 async function cancelUpload(uploadId: number): Promise<void> {
@@ -169,12 +168,16 @@ async function cancelUpload(uploadId: number): Promise<void> {
   await responseText(response)
 }
 
-/** Upload one indexed file through Virtool's direct upload protocol. */
+/**
+ * Upload one indexed file through Virtool's direct upload protocol. Returns the
+ * Virtool upload ID.
+ */
 export async function postFile(row: FileRow): Promise<number> {
   const instructions = await initializeUpload(row)
   try {
     await uploadToBlob(instructions, row)
-    return await finalizeUpload(instructions.uploadId)
+    await finalizeUpload(instructions.uploadId)
+    return instructions.uploadId
   } catch (err) {
     await cancelUpload(instructions.uploadId).catch(() => {})
     throw err
@@ -204,8 +207,7 @@ export async function uploadOne(row: FileRow): Promise<void> {
   try {
     setUploading(row.id)
     state = { uploading: true, currentId: row.id, currentName: row.name }
-    await postFile(row)
-    markUploaded(row.id)
+    markUploaded(row.id, await postFile(row))
   } catch (err) {
     recordError(row, sanitizeError(err))
     // Report only the last attempt. Earlier failures are retried.

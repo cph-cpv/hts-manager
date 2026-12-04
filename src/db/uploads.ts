@@ -119,16 +119,20 @@ export function setUploading(id: number): void {
     .run(id)
 }
 
-/** Mark a row uploaded: set the success flags, stamp `uploaded_at`, and clear retry state. */
-export function markUploaded(id: number): void {
+/**
+ * Mark a row uploaded: set the success flags, stamp `uploaded_at`, record the
+ * Virtool upload ID, and clear retry state.
+ */
+export function markUploaded(id: number, virtoolUploadId: number): void {
   getDb()
     .prepare(
       `UPDATE files
           SET uploaded = 1, upload_status = 'uploaded', upload_error = NULL,
-              uploaded_at = ?, upload_attempts = 0, upload_next_attempt_at = NULL
-        WHERE id = ?`,
+              uploaded_at = @uploaded_at, virtool_upload_id = @virtool_upload_id,
+              upload_attempts = 0, upload_next_attempt_at = NULL
+        WHERE id = @id`,
     )
-    .run(nowIso(), id)
+    .run({ id, uploaded_at: nowIso(), virtool_upload_id: virtoolUploadId })
 }
 
 /**

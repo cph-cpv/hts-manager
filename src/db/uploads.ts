@@ -30,16 +30,19 @@ export function getUploadCounts(): UploadCounts {
 
 /**
  * Queue a file for upload (button press): mark it requested + `queued` and clear
- * any prior error. Previously uploaded rows retain their success history while a
- * new attempt runs. No-op while already queued/uploading. Returns whether a row
- * changed.
+ * any prior error and retry state. Previously uploaded rows retain their success
+ * history while a new attempt runs. No-op while already queued/uploading or when
+ * the file is missing from disk. Returns whether a row changed.
  */
 export function requestUpload(id: number): boolean {
   const info = getDb()
     .prepare(
       `UPDATE files
-          SET upload_requested = 1, upload_status = 'queued', upload_error = NULL
-        WHERE id = ? AND upload_status NOT IN ('queued', 'uploading')`,
+          SET upload_requested = 1, upload_status = 'queued', upload_error = NULL,
+              upload_attempts = 0, upload_next_attempt_at = NULL
+        WHERE id = ?
+          AND missing = 0
+          AND upload_status NOT IN ('queued', 'uploading')`,
     )
     .run(id)
   return info.changes > 0
@@ -47,15 +50,20 @@ export function requestUpload(id: number): boolean {
 
 /**
  * Queue every not-yet-uploaded file in a run for upload (whole-run upload button):
- * mark them requested + `queued` and clear any prior error. Already-uploaded rows
- * are left alone. Returns the number of files newly queued.
+ * mark them requested + `queued` and clear any prior error and retry state.
+ * Already-uploaded, queued, uploading, and missing rows are left alone. Returns
+ * the number of files newly queued.
  */
 export function requestUploadForRun(runId: number): number {
   const info = getDb()
     .prepare(
       `UPDATE files
-          SET upload_requested = 1, upload_status = 'queued', upload_error = NULL
-        WHERE run_id = ? AND uploaded = 0`,
+          SET upload_requested = 1, upload_status = 'queued', upload_error = NULL,
+              upload_attempts = 0, upload_next_attempt_at = NULL
+        WHERE run_id = ?
+          AND uploaded = 0
+          AND missing = 0
+          AND upload_status NOT IN ('queued', 'uploading')`,
     )
     .run(runId)
   return info.changes
@@ -64,10 +72,10 @@ export function requestUploadForRun(runId: number): number {
 /**
  * Claim the next file for the serial uploader. An interrupted `uploading` row
  * (from a previous process that died mid-flight) wins, since Virtool has no
- * resumable upload and it must be re-POSTed whole; otherwise the oldest
- * requested row (`queued` or retryable `error`) is taken. Eligibility is based
- * on the current status so a previously successful file can be uploaded again.
- * Returns `undefined` when there is nothing to do.
+ * resumable upload and it must be re-POSTed whole. Otherwise the oldest `queued`
+ * row is taken, then the oldest `error` row whose retry time has passed, so a
+ * failing file never delays files that wait for their first attempt. Missing
+ * files are skipped. Returns `undefined` when there is nothing to do.
  */
 export function claimNext(): FileRow | undefined {
   const db = getDb()
@@ -86,11 +94,18 @@ export function claimNext(): FileRow | undefined {
     .prepare(
       `SELECT * FROM files
         WHERE upload_requested = 1
-          AND upload_status IN ('queued', 'error')
-        ORDER BY first_seen_at ASC, id ASC
+          AND missing = 0
+          AND (
+            upload_status = 'queued'
+            OR (
+              upload_status = 'error'
+              AND (upload_next_attempt_at IS NULL OR upload_next_attempt_at <= ?)
+            )
+          )
+        ORDER BY upload_status = 'error' ASC, first_seen_at ASC, id ASC
         LIMIT 1`,
     )
-    .get() as FileRow | undefined
+    .get(nowIso()) as FileRow | undefined
 }
 
 /** Mark a claimed row as actively uploading and clear any prior error. */
@@ -104,28 +119,33 @@ export function setUploading(id: number): void {
     .run(id)
 }
 
-/** Mark a row uploaded (HTTP 201): set the success flags and stamp `uploaded_at`. */
+/** Mark a row uploaded: set the success flags, stamp `uploaded_at`, and clear retry state. */
 export function markUploaded(id: number): void {
   getDb()
     .prepare(
       `UPDATE files
-          SET uploaded = 1, upload_status = 'uploaded',
-              upload_error = NULL, uploaded_at = ?
+          SET uploaded = 1, upload_status = 'uploaded', upload_error = NULL,
+              uploaded_at = ?, upload_attempts = 0, upload_next_attempt_at = NULL
         WHERE id = ?`,
     )
     .run(nowIso(), id)
 }
 
 /**
- * Mark a row's upload as errored, recording the message. `upload_requested`
- * stays 1 so the uploader retries it after its backoff.
+ * Mark a row's upload as errored, record the message, and count the attempt.
+ * With a `retryAt` time, the uploader retries the row at or after that time.
+ * With `null`, the row stops retrying (`upload_requested = 0`) until the
+ * operator requests it again.
  */
-export function markError(id: number, message: string): void {
+export function markError(id: number, message: string, retryAt: string | null): void {
   getDb()
     .prepare(
       `UPDATE files
-          SET upload_status = 'error', upload_error = ?
-        WHERE id = ?`,
+          SET upload_status = 'error', upload_error = @message,
+              upload_attempts = upload_attempts + 1,
+              upload_next_attempt_at = @retry_at,
+              upload_requested = CASE WHEN @retry_at IS NULL THEN 0 ELSE upload_requested END
+        WHERE id = @id`,
     )
-    .run(message, id)
+    .run({ id, message, retry_at: retryAt })
 }

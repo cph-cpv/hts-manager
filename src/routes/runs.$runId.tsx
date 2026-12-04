@@ -39,9 +39,18 @@ function totalSize(files: FileWithRun[]): number {
   return files.reduce((sum, f) => sum + f.size, 0)
 }
 
-/** A run's files still eligible for upload (not already done). */
+/**
+ * A run's files that Upload Run would queue. Matches `requestUploadForRun`:
+ * not uploaded, present on disk, and not already queued or uploading.
+ */
 function pendingUploads(files: FileWithRun[]): number {
-  return files.filter((f) => !f.uploaded).length
+  return files.filter(
+    (f) =>
+      !f.uploaded &&
+      !f.missing &&
+      f.upload_status !== 'queued' &&
+      f.upload_status !== 'uploading',
+  ).length
 }
 
 function MetaItem({ label, value }: { label: string; value: string }) {
@@ -120,6 +129,7 @@ function RunDetail() {
   }
 
   const pending = pendingUploads(files)
+  const allUploaded = files.every((f) => f.uploaded)
   const { displayStatus, message } = getRunStatusPresentation(run)
 
   return (
@@ -147,10 +157,16 @@ function RunDetail() {
             type="button"
             onClick={() => runUploadMutation.mutate()}
             disabled={runUploadMutation.isPending || pending === 0}
-            title={pending === 0 ? 'All files uploaded' : undefined}
+            title={
+              pending === 0
+                ? allUploaded
+                  ? 'All files uploaded'
+                  : 'No files to queue'
+                : undefined
+            }
           >
             <UploadIcon />
-            {pending === 0 ? 'All uploaded' : 'Upload Run'}
+            {allUploaded ? 'All uploaded' : 'Upload Run'}
           </Button>
         )}
       </div>

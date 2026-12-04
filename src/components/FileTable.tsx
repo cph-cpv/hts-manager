@@ -145,11 +145,13 @@ function UploadAction({
       variant={presentation.variant}
       className="w-28"
       onClick={() => onUpload(file.id)}
-      disabled={pending || presentation.disabled}
+      disabled={pending || presentation.disabled || Boolean(file.missing)}
       title={
-        file.upload_status === 'error'
-          ? file.upload_error ?? 'Upload failed — retry'
-          : undefined
+        file.missing
+          ? 'File is no longer present on disk'
+          : file.upload_status === 'error'
+            ? file.upload_error ?? 'Upload failed — retry'
+            : undefined
       }
     >
       {presentation.showIcon ? <UploadIcon /> : null}

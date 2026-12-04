@@ -123,7 +123,7 @@ test('supports per-file re-uploads without losing prior success', async () => {
     assert.equal(claimNext()?.id, 1)
 
     setUploading(1)
-    markError(1, 'second attempt failed')
+    markError(1, 'second attempt failed', '2000-01-01T00:00:00.000Z')
     assert.equal(claimNext()?.id, 1)
     assert.deepEqual(
       db

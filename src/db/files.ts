@@ -30,6 +30,10 @@ export type FileRow = {
   upload_status: UploadStatus
   upload_error: string | null
   uploaded_at: string | null
+  /** Failed attempts since the last upload request or success. */
+  upload_attempts: number
+  /** Earliest time the uploader retries an `error` row; `null` when no retry is scheduled. */
+  upload_next_attempt_at: string | null
   first_seen_at: string
   last_scanned_at: string
 }

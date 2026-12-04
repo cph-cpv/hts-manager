@@ -38,6 +38,8 @@ function row(path: string, name: string, size: number, id = 1): FileRow {
     upload_status: 'uploading',
     upload_error: null,
     uploaded_at: null,
+    upload_attempts: 0,
+    upload_next_attempt_at: null,
     first_seen_at: '2026-09-02T00:00:00.000Z',
     last_scanned_at: '2026-09-02T00:00:00.000Z',
   }

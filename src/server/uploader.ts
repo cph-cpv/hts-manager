@@ -4,6 +4,8 @@
  * in blocks, committed, and then finalized with Virtool. Only one file runs at a
  * time; block concurrency applies within that file. Interrupted uploads restart
  * from initialization, since their signed URLs and reservations are disposable.
+ * A failed file is retried with exponential backoff up to MAX_ATTEMPTS times.
+ * The backoff is a persisted retry time, not a sleep, so other files continue.
  */
 import { BlockBlobClient } from '@azure/storage-blob'
 import { request } from 'undici'
@@ -40,6 +42,7 @@ type UploadInstructions = z.infer<typeof initResponseSchema>
 const IDLE_DELAY_MS = 3_000
 const BACKOFF_BASE_MS = 2_000
 const BACKOFF_MAX_MS = 60_000
+const MAX_ATTEMPTS = 5
 const USER_AGENT = `${packageMetadata.name}/${packageMetadata.version}`
 
 let state: { uploading: boolean; currentId: number | null; currentName: string | null } = {
@@ -47,8 +50,6 @@ let state: { uploading: boolean; currentId: number | null; currentName: string |
   currentId: null,
   currentName: null,
 }
-let consecutiveErrors = 0
-let lastErrorId: number | null = null
 let started = false
 
 function sleep(ms: number): Promise<void> {
@@ -182,12 +183,16 @@ export function getUploadState(): UploadState {
   return { ...state, queued, errors }
 }
 
-async function recordError(id: number, message: string): Promise<void> {
-  markError(id, sanitizeDetail(message) || 'upload failed')
-  consecutiveErrors = id === lastErrorId ? consecutiveErrors + 1 : 1
-  lastErrorId = id
-  const backoff = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (consecutiveErrors - 1))
-  await sleep(backoff)
+/**
+ * Record a failed attempt. Schedule a retry with exponential backoff, or stop
+ * retrying when the row has used all of its attempts.
+ */
+function recordError(row: FileRow, message: string): void {
+  const attempts = row.upload_attempts + 1
+  const backoff = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (attempts - 1))
+  const retryAt =
+    attempts >= MAX_ATTEMPTS ? null : new Date(Date.now() + backoff).toISOString()
+  markError(row.id, sanitizeDetail(message) || 'upload failed', retryAt)
 }
 
 /** Upload a claimed row, updating live state and the database lifecycle. */
@@ -197,10 +202,8 @@ export async function uploadOne(row: FileRow): Promise<void> {
   try {
     await postFile(row)
     markUploaded(row.id)
-    consecutiveErrors = 0
-    lastErrorId = null
   } catch (err) {
-    await recordError(row.id, sanitizeError(err))
+    recordError(row, sanitizeError(err))
   } finally {
     state = { uploading: false, currentId: null, currentName: null }
   }

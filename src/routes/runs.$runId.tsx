@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import {
   keepPreviousData,
@@ -9,7 +10,12 @@ import { ArrowLeftIcon, UploadIcon } from 'lucide-react'
 import { me } from '~/functions/auth.fn'
 import { getRun, requestRunUpload, requestUpload } from '~/functions/files.fn'
 import { Button } from '~/components/ui/button'
-import { FileTable } from '~/components/FileTable'
+import {
+  DEFAULT_FILE_SORT,
+  FileTable,
+  sortFiles,
+  type FileSortState,
+} from '~/components/FileTable'
 import type { ColumnVisibility } from '~/components/ColumnToggle'
 import { statusQueryKey } from '~/components/TopBar'
 import { WorkflowStatusBadge } from '~/components/WorkflowStatusBadge'
@@ -68,6 +74,7 @@ function RunDetail() {
   const { runId } = Route.useParams()
   const id = Number(runId)
   const queryClient = useQueryClient()
+  const [sort, setSort] = useState<FileSortState>(DEFAULT_FILE_SORT)
 
   const runQuery = useQuery({
     queryKey: ['run', id],
@@ -218,7 +225,9 @@ function RunDetail() {
 
       <div className="mt-6">
         <FileTable
-          files={files}
+          files={sortFiles(files, sort)}
+          sort={sort}
+          onSortChange={setSort}
           onUpload={(fileId) => uploadMutation.mutate(fileId)}
           pendingId={uploadMutation.isPending ? uploadMutation.variables : null}
           columnVisibility={COLUMN_VISIBILITY}

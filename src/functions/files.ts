@@ -15,7 +15,7 @@ export type ListFilesResult = {
   total: number
 }
 
-/** Search visible files by name (paginated, newest run first) and count them. */
+/** Search visible files by name (sorted, then paginated) and count them. */
 export function listFiles(options: SearchOptions = {}): ListFilesResult {
   return {
     files: searchFiles(options),

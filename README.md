@@ -157,6 +157,8 @@ the API returns `401`.
 | --- | --- | --- |
 | `q` | — | Text to find in the file name. Case is ignored. |
 | `includeUndetermined` | `false` | Set to `true` to include `Undetermined_*` files. |
+| `sort` | `run_date` | Column to sort by: `name`, `size`, `run_folder`, `run_date`, `instrument`, `flowcell`, `lane` or `upload_status`. The sort applies before `limit` and `offset`. |
+| `dir` | `desc` | Sort direction: `asc` or `desc`. Empty values are always last. |
 | `limit` | `100` | Number of files to return, from 1 to 500. |
 | `offset` | `0` | Number of files to skip. |
 

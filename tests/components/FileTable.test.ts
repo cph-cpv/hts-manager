@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { FileTable } from '../../src/components/FileTable'
+import { DEFAULT_FILE_SORT, FileTable } from '../../src/components/FileTable'
 import type { FileWithRun, UploadStatus } from '../../src/db/files'
 
 const columnVisibility = {
@@ -39,6 +39,8 @@ function renderFile(status: UploadStatus, uploaded = 0): string {
   return renderToStaticMarkup(
     createElement(FileTable, {
       files: [fileForStatus(status, uploaded)],
+      sort: DEFAULT_FILE_SORT,
+      onSortChange: () => {},
       onUpload: () => {},
       pendingId: null,
       columnVisibility,

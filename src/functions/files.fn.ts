@@ -6,6 +6,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { authMiddleware } from '../server/auth-middleware'
+import { FILE_SORT_KEYS } from '../db/files'
 import { listRunStates } from '../db/runs'
 import {
   requestUpload as requestUploadRow,
@@ -23,12 +24,14 @@ const listInput = z
   .object({
     q: z.string().optional(),
     includeUndetermined: z.boolean().optional(),
+    sort: z.enum(FILE_SORT_KEYS).optional(),
+    dir: z.enum(['asc', 'desc']).optional(),
     limit: z.number().int().min(1).max(500).optional(),
     offset: z.number().int().min(0).optional(),
   })
   .optional()
 
-/** Search visible files by name (paginated, newest run first) and report the total. */
+/** Search visible files by name (sorted, then paginated) and report the total. */
 export const listFiles = createServerFn({ method: 'GET' })
   .middleware([authMiddleware])
   .validator((data: unknown) => listInput.parse(data))

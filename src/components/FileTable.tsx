@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   ChevronDown,
   ChevronUp,
@@ -17,20 +16,18 @@ import {
 } from '~/components/ui/table'
 import { StatusBadge } from '~/components/StatusBadge'
 import { humanFileSize, formatDate } from '~/lib/format'
-import type { FileRow, FileWithRun } from '~/db/files'
+import type {
+  FileRow,
+  FileSortKey,
+  FileWithRun,
+  SortDirection,
+} from '~/db/files'
 import type { ColumnVisibility } from '~/components/ColumnToggle'
 
-type FileSortKey =
-  | 'name'
-  | 'size'
-  | 'run_folder'
-  | 'run_date'
-  | 'instrument'
-  | 'flowcell'
-  | 'lane'
-  | 'upload_status'
+export type FileSortState = { key: FileSortKey; dir: SortDirection }
 
-type SortState = { key: FileSortKey; dir: 'asc' | 'desc' }
+/** The initial file-table sort: newest run first. */
+export const DEFAULT_FILE_SORT: FileSortState = { key: 'run_date', dir: 'desc' }
 
 type UploadActionPresentation = {
   label: string
@@ -39,7 +36,11 @@ type UploadActionPresentation = {
   showIcon: boolean
 }
 
-function sortFiles(files: FileWithRun[], key: FileSortKey, dir: 'asc' | 'desc'): FileWithRun[] {
+/**
+ * Sort files in the browser. Use this only when all files are loaded. A
+ * paginated list must sort on the server.
+ */
+export function sortFiles(files: FileWithRun[], { key, dir }: FileSortState): FileWithRun[] {
   return [...files].sort((a, b) => {
     const av = a[key] ?? null
     const bv = b[key] ?? null
@@ -60,7 +61,7 @@ function SortableHead({
 }: {
   label: string
   sortKey: FileSortKey
-  current: SortState
+  current: FileSortState
   onSort: (key: FileSortKey) => void
   className?: string
 }) {
@@ -179,24 +180,29 @@ function DownloadAction({ file }: { file: FileRow }) {
   )
 }
 
-/** The searchable file table: one row per indexed FASTQ with its upload control. */
+/**
+ * The file table: one row per indexed FASTQ with its upload control. Rows show
+ * in the order of `files`. The caller sorts them and owns the sort state.
+ */
 export function FileTable({
   files,
+  sort,
+  onSortChange,
   onUpload,
   pendingId,
   columnVisibility,
 }: {
   files: FileWithRun[]
+  sort: FileSortState
+  onSortChange: (sort: FileSortState) => void
   onUpload: (id: number) => void
   pendingId: number | null
   columnVisibility: ColumnVisibility
 }) {
-  const [sort, setSort] = useState<SortState>({ key: 'run_date', dir: 'desc' })
-
   const onSort = (key: FileSortKey) => {
-    setSort((prev) =>
-      prev.key === key
-        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+    onSortChange(
+      sort.key === key
+        ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' }
         : { key, dir: 'asc' },
     )
   }
@@ -210,7 +216,6 @@ export function FileTable({
   }
 
   const { run, instrument, flowcell, lane } = columnVisibility
-  const sorted = sortFiles(files, sort.key, sort.dir)
 
   return (
     <div className="rounded-md border">
@@ -237,7 +242,7 @@ export function FileTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {sorted.map((file) => (
+          {files.map((file) => (
             <TableRow key={file.id}>
               <TableCell className="font-medium">{file.name}</TableCell>
               <TableCell className="text-muted-foreground">

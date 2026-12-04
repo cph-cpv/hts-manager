@@ -52,6 +52,34 @@ export type FileWithRun = FileRow & {
   flowcell: string
 }
 
+/** Columns the file list can sort by. */
+export const FILE_SORT_KEYS = [
+  'name',
+  'size',
+  'run_folder',
+  'run_date',
+  'instrument',
+  'flowcell',
+  'lane',
+  'upload_status',
+] as const
+
+export type FileSortKey = (typeof FILE_SORT_KEYS)[number]
+
+export type SortDirection = 'asc' | 'desc'
+
+/** The SQL column for each sort key. Only these strings go into `ORDER BY`. */
+const FILE_SORT_COLUMNS: Record<FileSortKey, string> = {
+  name: 'f.name',
+  size: 'f.size',
+  run_folder: 'r.run_folder',
+  run_date: 'r.run_date',
+  instrument: 'r.instrument',
+  flowcell: 'r.flowcell',
+  lane: 'f.lane',
+  upload_status: 'f.upload_status',
+}
+
 /** Filter + paginate options for {@link searchFiles}/{@link countFiles}. */
 export type SearchOptions = {
   /** Case-insensitive substring matched against `name`; empty matches all. */
@@ -61,6 +89,10 @@ export type SearchOptions = {
    * Defaults to `false` — these are noise and are hidden unless opted in.
    */
   includeUndetermined?: boolean
+  /** Column to sort by before pagination. Defaults to `run_date`. */
+  sort?: FileSortKey
+  /** Sort direction. Defaults to `desc`. `NULL` values are always last. */
+  dir?: SortDirection
   limit?: number
   offset?: number
 }
@@ -88,19 +120,30 @@ function undeterminedClause(includeUndetermined: boolean): string {
 }
 
 /**
- * Search visible (`missing = 0`) files by name substring, newest run first.
- * `Undetermined_*` reads are hidden unless explicitly included.
+ * Search visible (`missing = 0`) files by name substring. The sort applies to
+ * all matching files before pagination, so each page continues the order of the
+ * previous page. The default is newest run first. `Undetermined_*` reads are
+ * hidden unless explicitly included.
  */
 export function searchFiles(options: SearchOptions = {}): FileWithRun[] {
-  const { q = '', includeUndetermined = false, limit = 100, offset = 0 } = options
+  const {
+    q = '',
+    includeUndetermined = false,
+    sort = 'run_date',
+    dir = 'desc',
+    limit = 100,
+    offset = 0,
+  } = options
   const pattern = `%${escapeLike(q)}%`
+  const direction = dir === 'asc' ? 'ASC' : 'DESC'
   return getDb()
     .prepare(
       `SELECT f.*, r.run_date, r.run_folder, r.instrument, r.run_number, r.flowcell
          FROM files f
          JOIN runs r ON r.id = f.run_id
         WHERE f.name LIKE ? ESCAPE '\\' AND f.missing = 0${undeterminedClause(includeUndetermined)}
-        ORDER BY r.run_date DESC, f.name ASC, f.id ASC
+        ORDER BY ${FILE_SORT_COLUMNS[sort]} ${direction} NULLS LAST,
+                 r.run_date DESC, f.name ASC, f.id ASC
         LIMIT ? OFFSET ?`,
     )
     .all(pattern, limit, offset) as FileWithRun[]

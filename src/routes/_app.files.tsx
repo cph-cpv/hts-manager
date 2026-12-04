@@ -11,7 +11,11 @@ import { listFiles, requestUpload } from '~/functions/files.fn'
 import { Button } from '~/components/ui/button'
 import { Toggle } from '~/components/ui/toggle'
 import { SearchBar } from '~/components/SearchBar'
-import { FileTable } from '~/components/FileTable'
+import {
+  DEFAULT_FILE_SORT,
+  FileTable,
+  type FileSortState,
+} from '~/components/FileTable'
 import {
   ColumnToggle,
   DEFAULT_COLUMN_VISIBILITY,
@@ -29,6 +33,7 @@ function FilesView() {
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
   const [includeUndetermined, setIncludeUndetermined] = useState(false)
+  const [sort, setSort] = useState<FileSortState>(DEFAULT_FILE_SORT)
   const [colVis, setColVis] = useState<ColumnVisibility>(DEFAULT_COLUMN_VISIBILITY)
 
   const onSearch = useCallback((next: string) => {
@@ -41,10 +46,24 @@ function FilesView() {
     setOffset(0)
   }, [])
 
+  const onSortChange = useCallback((next: FileSortState) => {
+    setSort(next)
+    setOffset(0)
+  }, [])
+
   const filesQuery = useQuery({
-    queryKey: ['files', q, includeUndetermined, offset],
+    queryKey: ['files', q, includeUndetermined, sort.key, sort.dir, offset],
     queryFn: () =>
-      listFiles({ data: { q, includeUndetermined, limit: PAGE_SIZE, offset } }),
+      listFiles({
+        data: {
+          q,
+          includeUndetermined,
+          sort: sort.key,
+          dir: sort.dir,
+          limit: PAGE_SIZE,
+          offset,
+        },
+      }),
     refetchInterval: 3000,
     placeholderData: keepPreviousData,
   })
@@ -88,6 +107,8 @@ function FilesView() {
 
       <FileTable
         files={files}
+        sort={sort}
+        onSortChange={onSortChange}
         onUpload={(id) => uploadMutation.mutate(id)}
         pendingId={uploadMutation.isPending ? uploadMutation.variables : null}
         columnVisibility={colVis}

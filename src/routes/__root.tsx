@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import {
   Outlet,
   HeadContent,
@@ -9,6 +9,8 @@ import {
 } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { TopBar } from '~/components/TopBar'
+import { getClientSentryConfig } from '~/functions/sentry.fn'
+import { initClientSentry } from '~/lib/sentry'
 import appCss from '~/styles/app.css?url'
 
 export interface RouterContext {
@@ -24,6 +26,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
+  loader: () => getClientSentryConfig(),
+  // The Sentry settings do not change while the server runs.
+  staleTime: Infinity,
   component: RootComponent,
 })
 
@@ -32,6 +37,11 @@ function RootComponent() {
   // off /login and render it around every other (protected) route.
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const showTopBar = pathname !== '/login'
+  const sentryConfig = Route.useLoaderData()
+
+  useEffect(() => {
+    if (sentryConfig) initClientSentry(sentryConfig)
+  }, [sentryConfig])
 
   return (
     <RootDocument>

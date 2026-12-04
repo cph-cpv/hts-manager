@@ -54,6 +54,8 @@ Configuration is provided through environment variables. Copy
 | `VT_UPLOAD_USER_HANDLE` | — | Virtool username. Required for uploads. |
 | `VT_UPLOAD_API_KEY` | — | Virtool personal access token. Required for uploads. |
 | `VT_UPLOAD_FILE_TYPE` | `reads` | Virtool upload type. |
+| `HTSM_SENTRY_DSN` | — | Sentry DSN. Sentry is off when this is not set. |
+| `HTSM_SENTRY_ENVIRONMENT` | `production` | Environment name on Sentry events. |
 
 ## Scanning and transfer
 
@@ -69,6 +71,28 @@ that need operator attention are shown as **Blocked**.
 Set `HTSM_FASTQ_SYMLINK_PATH` to maintain a CLC-compatible view of the FASTQ
 files in `HTSM_SCAN_PATH`. The view is updated automatically as runs and
 analyses change.
+
+## Error reporting
+
+Set `HTSM_SENTRY_DSN` to send errors to Sentry. hts-manager reports errors
+from server functions, API routes, background jobs (scan and transfer), the
+FASTQ link worker, and the browser. It reports an upload failure only after
+the last retry. The release on each event is the version in `package.json`.
+
+hts-manager does not send request bodies, cookies, or credential headers. It
+replaces the PIN, the session secret, and the Virtool API key in each event.
+
+To upload source maps, set these variables when you build. The upload occurs
+only when all three are set:
+
+| Variable | Description |
+| --- | --- |
+| `SENTRY_AUTH_TOKEN` | Sentry auth token. In Docker, give it as the build secret `sentry_auth_token`. |
+| `SENTRY_ORG` | Sentry organization slug. In Docker, give it as a build argument. |
+| `SENTRY_PROJECT` | Sentry project slug. In Docker, give it as a build argument. |
+
+In GitHub Actions, the release image build reads the `SENTRY_AUTH_TOKEN`
+secret and the `SENTRY_ORG` and `SENTRY_PROJECT` variables.
 
 ## Health probes
 

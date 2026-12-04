@@ -55,6 +55,11 @@ const environmentSchema = z
     ),
     VT_UPLOAD_USER_HANDLE: optionalString,
     VT_UPLOAD_API_KEY: optionalString,
+    HTSM_SENTRY_DSN: z.preprocess(emptyStringToUndefined, z.url().optional()),
+    HTSM_SENTRY_ENVIRONMENT: z.preprocess(
+      emptyStringToUndefined,
+      z.string().min(1).default('production'),
+    ),
   })
   .superRefine((env, ctx) => {
     const sourcePath = env.HTSM_TRANSFER_SOURCE_PATH
@@ -203,12 +208,17 @@ const environmentSchema = z
         userHandle: env.VT_UPLOAD_USER_HANDLE,
         apiKey: env.VT_UPLOAD_API_KEY,
       },
+      sentry: {
+        dsn: env.HTSM_SENTRY_DSN,
+        environment: env.HTSM_SENTRY_ENVIRONMENT,
+      },
     }
   })
 
 export type Config = z.output<typeof environmentSchema>
 export type FastqLinkConfig = Config['fastqLinks']
 export type TransferConfig = Config['transfer']
+export type SentryConfig = Config['sentry']
 
 /** Parse raw environment strings into the application's typed configuration. */
 export function readConfig(env: NodeJS.ProcessEnv): Config {

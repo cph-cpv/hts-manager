@@ -8,10 +8,15 @@
  * The generic fallback never enters the top-level `Analysis` subtree, so an
  * analysis FASTQ cannot be indexed as a run-only file.
  */
-import { readdir } from 'node:fs/promises'
+import { readdir, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { deriveRecord, isFastqGz, parseRunFolder } from './parse'
-import { flagMissingExcept, getKnownPaths, insertIfNew } from '../db/files'
+import {
+  flagMissingExcept,
+  getKnownFileSizes,
+  insertIfNew,
+  updateFileSize,
+} from '../db/files'
 import { indexScannedAnalysisFiles } from '../db/analyses'
 import { upsertScannedRun } from '../db/runs'
 import { collectAnalysisFastqs } from './analysis'
@@ -46,7 +51,7 @@ const PROGRESS_EVERY = 50
  * Immediate `<run>/Analysis/<analysis>` directories are handled first, and
  * every FASTQ recursively below each directory receives an `analysis_id`.
  * The recursive fallback indexes every FASTQ outside `Analysis` with run
- * ownership only.
+ * ownership only, and updates the recorded size of known files that changed.
  * After the walk, rows under `root` whose file was not seen are flagged
  * `missing`.
  *
@@ -58,7 +63,7 @@ export async function runScan(
   onProgress?: (progress: ScanProgress) => void,
 ): Promise<ScanResult> {
   const absRoot = resolve(root)
-  const known = getKnownPaths()
+  const knownSizes = getKnownFileSizes()
   const seenPaths: string[] = []
   let added = 0
   let skipped = 0
@@ -74,8 +79,12 @@ export async function runScan(
     seenPaths.push(path)
     processed += 1
 
-    if (known.has(path)) {
+    const knownSize = knownSizes.get(path)
+    if (knownSize !== undefined) {
       skipped += 1
+      // A file seen mid-copy has a partial size. Update it when it changes.
+      const { size } = await stat(path)
+      if (size !== knownSize) updateFileSize(path, size)
     } else {
       const record = await deriveRecord(path, runFolder)
       if (insertIfNew(record)) added += 1

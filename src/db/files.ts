@@ -156,8 +156,9 @@ export function getFilesForRun(runId: number): FileWithRun[] {
 
 /**
  * Insert a freshly-derived file row if its path is not already known. Existing
- * rows are left untouched (the scan reconciles their `missing`/`last_scanned_at`
- * separately via {@link flagMissingExcept}). Returns true if a row was inserted.
+ * rows are left untouched (the scan updates their `size` via
+ * {@link updateFileSize} and reconciles their `missing`/`last_scanned_at` via
+ * {@link flagMissingExcept}). Returns true if a row was inserted.
  */
 export function insertIfNew(file: DerivedRecord): boolean {
   const now = nowIso()
@@ -250,13 +251,18 @@ export function flagMissingExcept(root: string, seenPaths: string[]): number {
 }
 
 /**
- * All file paths currently in the DB, as a Set. The scan walk consults this to
- * skip files it already knows about *before* doing an `fs.stat`, so a re-scan of
- * an unchanged tree costs no stat calls.
+ * The recorded size of every file in the DB, keyed by path. The scan walk uses
+ * this to find known files and to detect a size change since the last scan.
  */
-export function getKnownPaths(): Set<string> {
-  const rows = getDb().prepare('SELECT path FROM files').all() as {
+export function getKnownFileSizes(): Map<string, number> {
+  const rows = getDb().prepare('SELECT path, size FROM files').all() as {
     path: string
+    size: number
   }[]
-  return new Set(rows.map((row) => row.path))
+  return new Map(rows.map((row) => [row.path, row.size]))
+}
+
+/** Set the recorded size of the file at `path`. */
+export function updateFileSize(path: string, size: number): void {
+  getDb().prepare('UPDATE files SET size = ? WHERE path = ?').run(size, path)
 }

@@ -264,6 +264,28 @@ test('persists scheduled and requested scans as regular jobs', async (t) => {
       assert.equal(getAnalysisById(analysis.id)?.status, 'indexed')
     })
 
+    await t.test('updates the size of a known run file that grew', async () => {
+      const path = join(run, 'Data', 'sample_L001_R1_001.fastq.gz')
+      makeFile(path)
+      assert.deepEqual(await runScan(root), {
+        added: 1,
+        skipped: 0,
+        missing: 0,
+      })
+
+      writeFileSync(path, 'reads that finished copying')
+      assert.deepEqual(await runScan(root), {
+        added: 0,
+        skipped: 1,
+        missing: 0,
+      })
+      const runRow = getRunByFolder('260101_NS123_0001_FLOW')!
+      assert.equal(
+        getFilesForRun(runRow.id)[0]?.size,
+        'reads that finished copying'.length,
+      )
+    })
+
     await t.test('attaches existing run files without changing upload history', async () => {
       const path = join(
         run,

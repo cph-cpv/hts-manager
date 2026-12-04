@@ -34,6 +34,8 @@ export type FileRow = {
   upload_attempts: number
   /** Earliest time the uploader retries an `error` row; `null` when no retry is scheduled. */
   upload_next_attempt_at: string | null
+  /** Virtool upload ID of the last successful upload; `null` until a file uploads. */
+  virtool_upload_id: number | null
   first_seen_at: string
   last_scanned_at: string
 }

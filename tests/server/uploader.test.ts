@@ -40,6 +40,7 @@ function row(path: string, name: string, size: number, id = 1): FileRow {
     uploaded_at: null,
     upload_attempts: 0,
     upload_next_attempt_at: null,
+    virtool_upload_id: null,
     first_seen_at: '2026-09-02T00:00:00.000Z',
     last_scanned_at: '2026-09-02T00:00:00.000Z',
   }
@@ -171,7 +172,7 @@ test('uploads direct blocks and cancels failed reservations', async () => {
 
     // A stale recorded size is replaced with the size on disk.
     const happy = row(sourcePath, 'happy.fastq.gz', 1)
-    assert.equal(await postFile(happy), 200)
+    assert.equal(await postFile(happy), 1)
     const init = received.find(
       (item) => item.method === 'POST' && item.url === '/uploads',
     )!
@@ -254,9 +255,19 @@ test('uploads direct blocks and cancels failed reservations', async () => {
     ).run(99, sourcePath, 'database-success.fastq.gz', source.length)
     const databaseRow = { ...row(sourcePath, 'database-success.fastq.gz', source.length, 99), upload_status: 'queued' as const }
     await uploadOne(databaseRow)
+    const databaseUploadId = nextUploadId - 1
     assert.deepEqual(
-      db.prepare('SELECT uploaded, upload_status, upload_error FROM files WHERE id = 99').get(),
-      { uploaded: 1, upload_status: 'uploaded', upload_error: null },
+      db
+        .prepare(
+          'SELECT uploaded, upload_status, upload_error, virtool_upload_id FROM files WHERE id = 99',
+        )
+        .get(),
+      {
+        uploaded: 1,
+        upload_status: 'uploaded',
+        upload_error: null,
+        virtool_upload_id: databaseUploadId,
+      },
     )
 
     for (const [id, name] of [
@@ -276,9 +287,17 @@ test('uploads direct blocks and cancels failed reservations', async () => {
         upload_status: 'queued',
       })
       const failed = db
-        .prepare('SELECT uploaded, upload_status, upload_error FROM files WHERE id = ?')
-        .get(id) as { uploaded: number; upload_status: string; upload_error: string }
+        .prepare(
+          'SELECT uploaded, upload_status, upload_error, virtool_upload_id FROM files WHERE id = ?',
+        )
+        .get(id) as {
+        uploaded: number
+        upload_status: string
+        upload_error: string
+        virtool_upload_id: number | null
+      }
       assert.equal(failed.uploaded, 0)
+      assert.equal(failed.virtool_upload_id, null)
       assert.equal(failed.upload_status, 'error')
       assert.ok(failed.upload_error.length > 0)
     }

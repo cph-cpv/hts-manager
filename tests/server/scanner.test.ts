@@ -19,6 +19,7 @@ test('persists scheduled and requested scans as regular jobs', async (t) => {
     '../../src/db/jobs'
   )
   const {
+    getLastScanFinishedAt,
     queueRequestedScanJob,
     queueScheduledScanJob,
   } = await import('../../src/db/scan-jobs')
@@ -87,6 +88,29 @@ test('persists scheduled and requested scans as regular jobs', async (t) => {
         running.id,
       )
       assert.equal((await queueScheduledScanJob())?.state, 'waiting')
+    })
+
+    await t.test('reads the last scan time from finished scan jobs', async () => {
+      assert.equal(getLastScanFinishedAt(), null)
+
+      queueRequestedScanJob()
+      const failed = claimJob(['scan'])!
+      updateJobState(failed.id, 'error', 'scan failed')
+      queueRequestedScanJob()
+      const complete = claimJob(['scan'])!
+      updateJobState(complete.id, 'complete')
+      db.prepare('UPDATE jobs SET finished_at = ? WHERE id = ?').run(
+        '2026-01-01T00:00:00.000Z',
+        complete.id,
+      )
+      db.prepare('UPDATE jobs SET finished_at = ? WHERE id = ?').run(
+        '2026-01-02T00:00:00.000Z',
+        failed.id,
+      )
+
+      queueRequestedScanJob()
+      claimJob(['scan'])
+      assert.equal(getLastScanFinishedAt(), '2026-01-02T00:00:00.000Z')
     })
 
     await t.test('requested scans allow one waiting follow-up', async () => {

@@ -197,9 +197,9 @@ function recordError(row: FileRow, message: string): void {
 
 /** Upload a claimed row, updating live state and the database lifecycle. */
 export async function uploadOne(row: FileRow): Promise<void> {
-  setUploading(row.id)
-  state = { uploading: true, currentId: row.id, currentName: row.name }
   try {
+    setUploading(row.id)
+    state = { uploading: true, currentId: row.id, currentName: row.name }
     await postFile(row)
     markUploaded(row.id)
   } catch (err) {
@@ -211,21 +211,17 @@ export async function uploadOne(row: FileRow): Promise<void> {
 
 async function uploaderLoop(): Promise<void> {
   for (;;) {
-    let row: FileRow | undefined
     try {
-      row = claimNext()
+      const row = claimNext()
+      if (row) {
+        await uploadOne(row)
+        continue
+      }
     } catch (err) {
-      console.error('uploader: claimNext failed', err)
-      await sleep(IDLE_DELAY_MS)
-      continue
+      // A database error must not stop the loop. Log it and try again later.
+      console.error('uploader: upload cycle failed', err)
     }
-
-    if (!row) {
-      await sleep(IDLE_DELAY_MS)
-      continue
-    }
-
-    await uploadOne(row)
+    await sleep(IDLE_DELAY_MS)
   }
 }
 

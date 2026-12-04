@@ -71,3 +71,14 @@ export function isScanJobWaiting(): boolean {
       .get(),
   )
 }
+
+/** Return when the most recent scan job finished, successfully or not. */
+export function getLastScanFinishedAt(): string | null {
+  const row = getDb()
+    .prepare(
+      `SELECT MAX(finished_at) AS finished_at FROM jobs
+        WHERE kind = 'scan' AND state IN ('complete', 'error')`,
+    )
+    .get() as { finished_at: string | null }
+  return row.finished_at
+}

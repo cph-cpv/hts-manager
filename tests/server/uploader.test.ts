@@ -169,7 +169,8 @@ test('uploads direct blocks and cancels failed reservations', async () => {
     const { postFile, uploadOne } = await import('../../src/server/uploader')
     migrateDatabase()
 
-    const happy = row(sourcePath, 'happy.fastq.gz', source.length)
+    // A stale recorded size is replaced with the size on disk.
+    const happy = row(sourcePath, 'happy.fastq.gz', 1)
     assert.equal(await postFile(happy), 200)
     const init = received.find(
       (item) => item.method === 'POST' && item.url === '/uploads',

@@ -7,6 +7,7 @@
  * A failed file is retried with exponential backoff up to MAX_ATTEMPTS times.
  * The backoff is a persisted retry time, not a sleep, so other files continue.
  */
+import { stat } from 'node:fs/promises'
 import { BlockBlobClient } from '@azure/storage-blob'
 import * as Sentry from '@sentry/tanstackstart-react'
 import { request } from 'undici'
@@ -102,13 +103,15 @@ async function responseText(response: Awaited<ReturnType<typeof request>>): Prom
 
 async function initializeUpload(row: FileRow): Promise<UploadInstructions> {
   const { url, type, userHandle, apiKey } = getUploadConfig()
+  // The recorded size can be stale if the file changed after the last scan.
+  const { size } = await stat(row.path)
   const response = await request(url, {
     method: 'POST',
     headers: {
       ...virtoolHeaders(userHandle, apiKey),
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ name: row.name, type, size: row.size }),
+    body: JSON.stringify({ name: row.name, type, size }),
   })
   const body = await responseText(response)
   if (response.statusCode !== 201) {

@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/tanstackstart-react'
 import { reconcileFastqLinks } from '../fastq-links/reconcile'
 import type { FastqLinkConfig } from './config'
 
@@ -42,8 +43,10 @@ export function startFastqLinkWorker(
   {
     reconcile = reconcileFastqLinks,
     schedule = scheduleTimeout,
-    onError = (error) =>
-      console.error('FASTQ link reconciliation failed', error),
+    onError = (error) => {
+      console.error('FASTQ link reconciliation failed', error)
+      Sentry.captureException(error)
+    },
   }: FastqLinkWorkerDependencies = {},
 ): void {
   if (started) return

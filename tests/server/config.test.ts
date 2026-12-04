@@ -172,3 +172,21 @@ test('reports cross-field transfer errors through Zod', () => {
       ),
   )
 })
+
+test('turns Sentry off unless a DSN is set', () => {
+  assert.deepEqual(readTestConfig().sentry, {
+    dsn: undefined,
+    environment: 'production',
+  })
+  assert.deepEqual(
+    readTestConfig({
+      HTSM_SENTRY_DSN: 'https://key@sentry.example/1',
+      HTSM_SENTRY_ENVIRONMENT: 'staging',
+    }).sentry,
+    { dsn: 'https://key@sentry.example/1', environment: 'staging' },
+  )
+  assert.throws(
+    () => readTestConfig({ HTSM_SENTRY_DSN: 'not a url' }),
+    /HTSM_SENTRY_DSN/,
+  )
+})

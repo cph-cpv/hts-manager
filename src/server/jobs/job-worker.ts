@@ -1,4 +1,5 @@
 /** Registry-driven spawning and serial execution for persisted jobs. */
+import * as Sentry from '@sentry/tanstackstart-react'
 import {
   claimJob,
   type JobKind,
@@ -127,6 +128,7 @@ export async function runJobSpawners(
       await spawn()
     } catch (error) {
       console.error(`job spawner failed for kind ${kind}`, error)
+      Sentry.captureException(error, { tags: { job_kind: kind } })
     }
   }
 }
@@ -146,6 +148,14 @@ export async function runNextJob(
   try {
     await handler(job)
   } catch (error) {
+    Sentry.captureException(error, {
+      tags: { job_kind: job.kind },
+      extra: {
+        jobId: job.id,
+        targetType: job.target_type,
+        targetId: job.target_id,
+      },
+    })
     updateJobState(job.id, 'error', errorMessage(error))
     return true
   }
@@ -172,6 +182,7 @@ async function runnerLoop(registry: JobRegistry): Promise<void> {
   } catch (error) {
     // Database/state-transition failures should not permanently stop the worker.
     console.error('job runner failed', error)
+    Sentry.captureException(error)
   }
   schedule(() => runnerLoop(registry))
 }

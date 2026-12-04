@@ -9,6 +9,7 @@
  */
 import { stat } from 'node:fs/promises'
 import { BlockBlobClient } from '@azure/storage-blob'
+import * as Sentry from '@sentry/tanstackstart-react'
 import { request } from 'undici'
 import { z } from 'zod'
 import packageMetadata from '../../package.json' with { type: 'json' }
@@ -207,6 +208,10 @@ export async function uploadOne(row: FileRow): Promise<void> {
     markUploaded(row.id)
   } catch (err) {
     recordError(row, sanitizeError(err))
+    // Report only the last attempt. Earlier failures are retried.
+    if (row.upload_attempts + 1 >= MAX_ATTEMPTS) {
+      Sentry.captureException(err, { extra: { fileId: row.id } })
+    }
   } finally {
     state = { uploading: false, currentId: null, currentName: null }
   }
@@ -223,6 +228,7 @@ async function uploaderLoop(): Promise<void> {
     } catch (err) {
       // A database error must not stop the loop. Log it and try again later.
       console.error('uploader: upload cycle failed', err)
+      Sentry.captureException(err)
     }
     await sleep(IDLE_DELAY_MS)
   }

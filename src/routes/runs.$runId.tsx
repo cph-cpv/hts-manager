@@ -6,10 +6,11 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ArrowLeftIcon, UploadIcon } from 'lucide-react'
+import { ArrowLeftIcon, SquareCheckIcon, SquareIcon, UploadIcon } from 'lucide-react'
 import { me } from '~/functions/auth.fn'
 import { getRun, requestRunUpload, requestUpload } from '~/functions/files.fn'
 import { Button } from '~/components/ui/button'
+import { Toggle } from '~/components/ui/toggle'
 import {
   DEFAULT_FILE_SORT,
   FileTable,
@@ -21,6 +22,7 @@ import { statusQueryKey } from '~/components/TopBar'
 import { WorkflowStatusBadge } from '~/components/WorkflowStatusBadge'
 import { formatDate, formatTime, humanFileSize } from '~/lib/format'
 import { getRunStatusPresentation } from '~/lib/run-status'
+import { getRunUploadState } from '~/lib/run-upload'
 import type { FileWithRun } from '~/db/files'
 
 export const Route = createFileRoute('/runs/$runId')({
@@ -45,20 +47,6 @@ function totalSize(files: FileWithRun[]): number {
   return files.reduce((sum, f) => sum + f.size, 0)
 }
 
-/**
- * A run's files that Upload Run would queue. Matches `requestUploadForRun`:
- * not uploaded, present on disk, and not already queued or uploading.
- */
-function pendingUploads(files: FileWithRun[]): number {
-  return files.filter(
-    (f) =>
-      !f.uploaded &&
-      !f.missing &&
-      f.upload_status !== 'queued' &&
-      f.upload_status !== 'uploading',
-  ).length
-}
-
 function MetaItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -75,6 +63,7 @@ function RunDetail() {
   const id = Number(runId)
   const queryClient = useQueryClient()
   const [sort, setSort] = useState<FileSortState>(DEFAULT_FILE_SORT)
+  const [includeUndetermined, setIncludeUndetermined] = useState(false)
 
   const runQuery = useQuery({
     queryKey: ['run', id],
@@ -93,7 +82,8 @@ function RunDetail() {
   })
 
   const runUploadMutation = useMutation({
-    mutationFn: () => requestRunUpload({ data: { runId: id } }),
+    mutationFn: () =>
+      requestRunUpload({ data: { runId: id, includeUndetermined } }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['run', id] })
       queryClient.invalidateQueries({ queryKey: statusQueryKey })
@@ -135,8 +125,7 @@ function RunDetail() {
     )
   }
 
-  const pending = pendingUploads(files)
-  const allUploaded = files.every((f) => f.uploaded)
+  const { pending, allUploaded } = getRunUploadState(files, includeUndetermined)
   const { displayStatus, message } = getRunStatusPresentation(run)
 
   return (
@@ -160,21 +149,32 @@ function RunDetail() {
           </p>
         </div>
         {files.length > 0 && (
-          <Button
-            type="button"
-            onClick={() => runUploadMutation.mutate()}
-            disabled={runUploadMutation.isPending || pending === 0}
-            title={
-              pending === 0
-                ? allUploaded
-                  ? 'All files uploaded'
-                  : 'No files to queue'
-                : undefined
-            }
-          >
-            <UploadIcon />
-            {allUploaded ? 'All uploaded' : 'Upload Run'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Toggle
+              variant="outline"
+              pressed={includeUndetermined}
+              onPressedChange={setIncludeUndetermined}
+              title="Include Undetermined files in Upload Run"
+            >
+              {includeUndetermined ? <SquareCheckIcon /> : <SquareIcon />}
+              Undetermined
+            </Toggle>
+            <Button
+              type="button"
+              onClick={() => runUploadMutation.mutate()}
+              disabled={runUploadMutation.isPending || pending === 0}
+              title={
+                pending === 0
+                  ? allUploaded
+                    ? 'All files uploaded'
+                    : 'No files to queue'
+                  : undefined
+              }
+            >
+              <UploadIcon />
+              {allUploaded ? 'All uploaded' : 'Upload Run'}
+            </Button>
+          </div>
         )}
       </div>
 

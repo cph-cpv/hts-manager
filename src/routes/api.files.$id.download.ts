@@ -17,7 +17,7 @@ import { Readable } from 'node:stream'
 import { createFileRoute } from '@tanstack/react-router'
 import { getFileById } from '../db/files'
 import { hasValidSession } from '../server/auth'
-import { getConfig } from '../server/config'
+import { getConfig, resolveRealPath } from '../server/config'
 
 /** Plain-text response with no body caching, for the error paths. */
 function fail(status: number, message: string): Response {
@@ -28,8 +28,9 @@ function fail(status: number, message: string): Response {
 }
 
 /**
- * True if `path` lives under the configured scan root. The scanner stores
- * resolved absolute paths (see `runScan`), so this is a prefix test on resolved
+ * True if `path` lives under the configured scan root. Indexed paths have the
+ * root's symlinks resolved (see `runScan`). The root is resolved again here
+ * because it may have been unreachable at startup. This is a prefix test on resolved
  * paths, terminated with a separator so `/data/runs-old` cannot pass as
  * `/data/runs`. Defense in depth: today every `files.path` comes from the
  * scanner, and this route never joins user input onto a path — but it means a
@@ -38,7 +39,7 @@ function fail(status: number, message: string): Response {
 function isUnderScanRoot(path: string): boolean {
   const root = getConfig().scanPath
   if (!root) return false
-  const absRoot = resolve(root)
+  const absRoot = resolveRealPath(root)
   const prefix = absRoot.endsWith(sep) ? absRoot : absRoot + sep
   return resolve(path).startsWith(prefix)
 }

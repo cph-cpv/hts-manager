@@ -19,10 +19,12 @@ pnpm dev          # start dev server (http://localhost:3000)
 pnpm build        # production build
 pnpm start        # run production build (.output/server/index.mjs)
 pnpm typecheck    # tsc --noEmit
-pnpm test         # run tests in tests/ (also runs in CI)
+pnpm test         # run Node tests, tests/**/*.test.ts (also runs in CI)
+pnpm test:browser # run component tests in Chromium (also runs in CI)
 ```
 
-There is no lint script. Run `pnpm typecheck` and `pnpm test` before you push.
+There is no lint script. Run `pnpm typecheck`, `pnpm test` and
+`pnpm test:browser` before you push.
 
 ## TypeScript
 
@@ -48,6 +50,9 @@ There is no lint script. Run `pnpm typecheck` and `pnpm test` before you push.
 - Keep test seams at appropriate boundaries (for example, module boundaries,
   integration tests, or focused adapters) instead of exposing test-only
   injection hooks in core production APIs.
+- Write component tests as `tests/components/*.test.tsx`. They run in a real
+  browser with Vitest Browser Mode. Do not use jsdom. All other tests use
+  `node:test` in `*.test.ts` files.
 
 ## Layout
 

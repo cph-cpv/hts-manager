@@ -3,6 +3,7 @@ dist/
 .output/
 .nitro/
 .tanstack/
+.vitest/
 
 # local env + databases
 .env

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
@@ -167,6 +167,22 @@ test('persists scheduled and requested scans as regular jobs', async (t) => {
       assert.equal(getJob(failure.id)?.state, 'error')
       assert.match(getJob(failure.id)?.error_message ?? '', /ENOENT/)
       assert.match(getScanState().error ?? '', /ENOENT/)
+    })
+
+    await t.test('keeps existing rows when the root is a symlink', async () => {
+      const link = join(directory, 'link')
+      symlinkSync(root, link)
+      makeFile(join(run, 'base.fastq.gz'))
+      makeFile(join(run, 'Analysis', 'alpha', 'Data', 'reads.fastq.gz'))
+
+      assert.deepEqual(await runScan(root), { added: 2, skipped: 0, missing: 0 })
+      const before = db.prepare('SELECT id, path, missing FROM files').all()
+
+      assert.deepEqual(await runScan(link), { added: 0, skipped: 2, missing: 0 })
+      assert.deepEqual(
+        db.prepare('SELECT id, path, missing FROM files').all(),
+        before,
+      )
     })
 
     await t.test('associates recursive FASTQs only below immediate analyses', async () => {

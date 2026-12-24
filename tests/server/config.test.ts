@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -114,6 +114,44 @@ test('enables FASTQ symlink reconciliation with an absolute destination', () => 
         destinationPath,
       },
     )
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
+
+test('uses the real scan path everywhere when it has a symlink', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'htsm-scan-config-'))
+  const sourcePath = join(directory, 'source')
+  const realPath = join(directory, 'real')
+  const linkPath = join(directory, 'link')
+  mkdirSync(sourcePath)
+  mkdirSync(realPath)
+  symlinkSync(realPath, linkPath)
+
+  try {
+    const scanOnly = readTestConfig({ HTSM_SCAN_PATH: linkPath })
+    assert.equal(scanOnly.scanPath, realPath)
+    assert.equal(scanOnly.transfer.destinationPath, realPath)
+
+    const config = readTestConfig({
+      HTSM_SCAN_PATH: linkPath,
+      HTSM_TRANSFER_SOURCE_PATH: sourcePath,
+      HTSM_FASTQ_SYMLINK_PATH: join(directory, 'fastq'),
+    })
+    assert.equal(config.scanPath, realPath)
+    assert.equal(config.transfer.destinationPath, realPath)
+    assert.equal(config.fastqLinks.sourcePath, realPath)
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
+
+test('accepts an unreachable scan path when only scanning', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'htsm-scan-config-'))
+  const scanPath = join(directory, 'unmounted')
+
+  try {
+    assert.equal(readTestConfig({ HTSM_SCAN_PATH: scanPath }).scanPath, scanPath)
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }

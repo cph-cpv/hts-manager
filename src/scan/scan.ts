@@ -8,8 +8,8 @@
  * The generic fallback never enters the top-level `Analysis` subtree, so an
  * analysis FASTQ cannot be indexed as a run-only file.
  */
-import { readdir, stat } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { readdir, realpath, stat } from 'node:fs/promises'
+import { join } from 'node:path'
 import { deriveRecord, isFastqGz, parseRunFolder } from './parse'
 import {
   flagMissingExcept,
@@ -55,6 +55,9 @@ const PROGRESS_EVERY = 50
  * After the walk, rows under `root` whose file was not seen are flagged
  * `missing`.
  *
+ * Symlinks in `root` are resolved, so file paths match those indexed by the
+ * copy-analysis job.
+ *
  * `onProgress` (if given) is invoked periodically during the walk and once more
  * when it finishes, so a caller can surface live progress.
  */
@@ -62,7 +65,7 @@ export async function runScan(
   root: string,
   onProgress?: (progress: ScanProgress) => void,
 ): Promise<ScanResult> {
-  const absRoot = resolve(root)
+  const absRoot = await realpath(root)
   const knownSizes = getKnownFileSizes()
   const seenPaths: string[] = []
   let added = 0

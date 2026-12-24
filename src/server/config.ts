@@ -167,7 +167,9 @@ const environmentSchema = z
   })
   .transform((env) => {
     const sourcePath = env.HTSM_TRANSFER_SOURCE_PATH
-    const destinationPath = env.HTSM_SCAN_PATH
+    const scanPath = env.HTSM_SCAN_PATH
+      ? resolveRealPath(env.HTSM_SCAN_PATH)
+      : undefined
     const fastqSymlinkPath = env.HTSM_FASTQ_SYMLINK_PATH
 
     return {
@@ -177,11 +179,11 @@ const environmentSchema = z
         secure: env.HTSM_SECURE,
       },
       dbPath: env.HTSM_DB_PATH,
-      scanPath: destinationPath,
+      scanPath,
       fastqLinks: fastqSymlinkPath
         ? {
             enabled: true as const,
-            sourcePath: realpathSync(destinationPath!),
+            sourcePath: scanPath!,
             destinationPath: resolve(fastqSymlinkPath),
           }
         : {
@@ -193,13 +195,13 @@ const environmentSchema = z
         ? {
             enabled: true,
             sourcePath: realpathSync(sourcePath),
-            destinationPath: realpathSync(destinationPath!),
+            destinationPath: scanPath!,
             removeAfterDays: env.HTSM_TRANSFER_REMOVE_AFTER_DAYS ?? null,
           }
         : {
             enabled: false,
             sourcePath: null,
-            destinationPath: destinationPath ?? null,
+            destinationPath: scanPath ?? null,
             removeAfterDays: null,
           },
       upload: {
@@ -231,6 +233,18 @@ let config: Config | undefined
 export function getConfig(): Config {
   config ??= readConfig(process.env)
   return config
+}
+
+/**
+ * Resolve every symlink in `path`. Falls back to the absolute path when it is
+ * unreachable, so a storage outage does not prevent startup.
+ */
+export function resolveRealPath(path: string): string {
+  try {
+    return realpathSync(path)
+  } catch {
+    return resolve(path)
+  }
 }
 
 function validateDirectory(

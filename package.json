@@ -9,7 +9,7 @@
     "build": "vite build",
     "start": "node .output/server/index.mjs",
     "test": "tsx --test tests/**/*.test.ts",
-    "test:browser": "vitest run",
+    "test:components": "vitest run",
     "test:smoke": "tsx --test tests/smoke/app.smoke.ts",
     "typecheck": "tsc --noEmit"
   },

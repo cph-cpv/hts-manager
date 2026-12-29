@@ -177,12 +177,12 @@ Errors have a JSON body with an `error` message:
 ```bash
 pnpm typecheck
 pnpm test
-pnpm test:browser
+pnpm test:components
 pnpm build && pnpm test:smoke
 ```
 
 `pnpm test` runs the server and database tests on the Node.js test runner.
-`pnpm test:browser` runs the component tests in `tests/components/` with
+`pnpm test:components` runs the component tests in `tests/components/` with
 [Vitest Browser Mode](https://vitest.dev/guide/browser/) in headless Chromium.
 Install the browser once before the first run, and again when the Playwright
 version changes:

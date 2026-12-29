@@ -15,17 +15,17 @@ See [`README.md`](./README.md) for setup/configuration and
 ## Commands
 
 ```bash
-pnpm dev          # start dev server (http://localhost:3000)
-pnpm build        # production build
-pnpm start        # run production build (.output/server/index.mjs)
-pnpm typecheck    # tsc --noEmit
-pnpm test         # run Node tests, tests/**/*.test.ts (also runs in CI)
-pnpm test:browser # run component tests in Chromium (also runs in CI)
-pnpm test:smoke   # test the built app; run pnpm build first (also runs in CI)
+pnpm dev             # start dev server (http://localhost:3000)
+pnpm build           # production build
+pnpm start           # run production build (.output/server/index.mjs)
+pnpm typecheck       # tsc --noEmit
+pnpm test            # run Node tests, tests/**/*.test.ts (also runs in CI)
+pnpm test:components # run component tests in Chromium (also runs in CI)
+pnpm test:smoke      # test the built app; run pnpm build first (also runs in CI)
 ```
 
 There is no lint script. Run `pnpm typecheck`, `pnpm test` and
-`pnpm test:browser` before you push.
+`pnpm test:components` before you push.
 
 ## TypeScript
 

@@ -70,8 +70,8 @@ jobs:
             - name: Test
               run: pnpm test
 
-    check-test-browser:
-        name: Test / Browser
+    check-test-components:
+        name: Test / Components
         runs-on: ubuntu-24.04
         if: github.event_name == 'pull_request'
         steps:
@@ -91,7 +91,7 @@ jobs:
             - name: Install Chromium
               run: pnpm exec playwright install --with-deps --only-shell chromium
             - name: Test
-              run: pnpm test:browser
+              run: pnpm test:components
 
     check-test-smoke:
         name: Test / Smoke

@@ -21,6 +21,7 @@ pnpm start        # run production build (.output/server/index.mjs)
 pnpm typecheck    # tsc --noEmit
 pnpm test         # run Node tests, tests/**/*.test.ts (also runs in CI)
 pnpm test:browser # run component tests in Chromium (also runs in CI)
+pnpm test:smoke   # test the built app; run pnpm build first (also runs in CI)
 ```
 
 There is no lint script. Run `pnpm typecheck`, `pnpm test` and

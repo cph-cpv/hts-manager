@@ -178,6 +178,7 @@ Errors have a JSON body with an `error` message:
 pnpm typecheck
 pnpm test
 pnpm test:browser
+pnpm build && pnpm test:smoke
 ```
 
 `pnpm test` runs the server and database tests on the Node.js test runner.
@@ -188,4 +189,13 @@ version changes:
 
 ```bash
 pnpm exec playwright install --only-shell chromium
+```
+
+`pnpm test:smoke` starts the production build with temporary data and checks
+sign-in, the file list, downloads and the health probes in the same browser.
+Run `pnpm build` first. To test a Docker image instead, set `HTSM_SMOKE_IMAGE`:
+
+```bash
+docker build --target runner -t hts-manager:smoke .
+HTSM_SMOKE_IMAGE=hts-manager:smoke pnpm test:smoke
 ```

@@ -9,6 +9,8 @@
     "build": "vite build",
     "start": "node .output/server/index.mjs",
     "test": "tsx --test tests/**/*.test.ts",
+    "test:components": "vitest run",
+    "test:smoke": "tsx --test tests/smoke/app.smoke.ts",
     "typecheck": "tsc --noEmit"
   },
   "packageManager": "pnpm@11.5.2",
@@ -42,10 +44,14 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/browser-playwright": "^5.1.2",
     "conventional-changelog-conventionalcommits": "10.4.3",
+    "playwright": "^1.66.1",
     "semantic-release": "26.0.3",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vitest-browser-react": "^2.3.0"
   }
 }

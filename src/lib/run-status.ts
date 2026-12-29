@@ -20,7 +20,7 @@ export function getRunStatusPresentation(run: RunState): RunStatusPresentation {
   if (displayStatus === 'Ready' && run.blocked_analysis_count > 0) {
     const count = run.blocked_analysis_count
     messages.push(
-      `${count} analysis${count === 1 ? '' : 'es'} ${count === 1 ? 'needs' : 'need'} attention`,
+      `${count} ${count === 1 ? 'analysis needs' : 'analyses need'} attention`,
     )
   }
   return { displayStatus, message: messages.length ? messages.join(' · ') : null }

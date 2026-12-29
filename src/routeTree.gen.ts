@@ -9,31 +9,30 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ReadyzRouteImport } from './routes/readyz'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LivezRouteImport } from './routes/livez'
-import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RunsRunIdRouteImport } from './routes/runs.$runId'
-import { Route as ApiStatusRouteImport } from './routes/api.status'
-import { Route as ApiScanRouteImport } from './routes/api.scan'
-import { Route as AppRunsRouteImport } from './routes/_app.runs'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as LivezRouteImport } from './routes/livez'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReadyzRouteImport } from './routes/readyz'
 import { Route as AppFilesRouteImport } from './routes/_app.files'
-import { Route as ApiRunsIndexRouteImport } from './routes/api.runs.index'
+import { Route as AppRunsRouteImport } from './routes/_app.runs'
+import { Route as ApiScanRouteImport } from './routes/api.scan'
+import { Route as ApiStatusRouteImport } from './routes/api.status'
+import { Route as RunsRunIdRouteImport } from './routes/runs.$runId'
 import { Route as ApiFilesIndexRouteImport } from './routes/api.files.index'
+import { Route as ApiRunsIndexRouteImport } from './routes/api.runs.index'
+import { Route as ApiFilesIdDownloadRouteImport } from './routes/api.files.$id.download'
+import { Route as ApiFilesIdUploadRouteImport } from './routes/api.files.$id.upload'
 import { Route as ApiRunsRunIdIndexRouteImport } from './routes/api.runs.$runId.index'
 import { Route as ApiRunsRunIdUploadRouteImport } from './routes/api.runs.$runId.upload'
-import { Route as ApiFilesIdUploadRouteImport } from './routes/api.files.$id.upload'
-import { Route as ApiFilesIdDownloadRouteImport } from './routes/api.files.$id.download'
 
-const ReadyzRoute = ReadyzRouteImport.update({
-  id: '/readyz',
-  path: '/readyz',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LivezRoute = LivezRouteImport.update({
@@ -41,18 +40,29 @@ const LivezRoute = LivezRouteImport.update({
   path: '/livez',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ReadyzRoute = ReadyzRouteImport.update({
+  id: '/readyz',
+  path: '/readyz',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RunsRunIdRoute = RunsRunIdRouteImport.update({
-  id: '/runs/$runId',
-  path: '/runs/$runId',
+const AppFilesRoute = AppFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRunsRoute = AppRunsRouteImport.update({
+  id: '/runs',
+  path: '/runs',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiScanRoute = ApiScanRouteImport.update({
+  id: '/api/scan',
+  path: '/api/scan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStatusRoute = ApiStatusRouteImport.update({
@@ -60,29 +70,29 @@ const ApiStatusRoute = ApiStatusRouteImport.update({
   path: '/api/status',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiScanRoute = ApiScanRouteImport.update({
-  id: '/api/scan',
-  path: '/api/scan',
+const RunsRunIdRoute = RunsRunIdRouteImport.update({
+  id: '/runs/$runId',
+  path: '/runs/$runId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRunsRoute = AppRunsRouteImport.update({
-  id: '/runs',
-  path: '/runs',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFilesRoute = AppFilesRouteImport.update({
-  id: '/files',
-  path: '/files',
-  getParentRoute: () => AppRoute,
+const ApiFilesIndexRoute = ApiFilesIndexRouteImport.update({
+  id: '/api/files/',
+  path: '/api/files/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiRunsIndexRoute = ApiRunsIndexRouteImport.update({
   id: '/api/runs/',
   path: '/api/runs/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiFilesIndexRoute = ApiFilesIndexRouteImport.update({
-  id: '/api/files/',
-  path: '/api/files/',
+const ApiFilesIdDownloadRoute = ApiFilesIdDownloadRouteImport.update({
+  id: '/api/files/$id/download',
+  path: '/api/files/$id/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFilesIdUploadRoute = ApiFilesIdUploadRouteImport.update({
+  id: '/api/files/$id/upload',
+  path: '/api/files/$id/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiRunsRunIdIndexRoute = ApiRunsRunIdIndexRouteImport.update({
@@ -93,16 +103,6 @@ const ApiRunsRunIdIndexRoute = ApiRunsRunIdIndexRouteImport.update({
 const ApiRunsRunIdUploadRoute = ApiRunsRunIdUploadRouteImport.update({
   id: '/api/runs/$runId/upload',
   path: '/api/runs/$runId/upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiFilesIdUploadRoute = ApiFilesIdUploadRouteImport.update({
-  id: '/api/files/$id/upload',
-  path: '/api/files/$id/upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiFilesIdDownloadRoute = ApiFilesIdDownloadRouteImport.update({
-  id: '/api/files/$id/download',
-  path: '/api/files/$id/download',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -233,25 +233,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/readyz': {
-      id: '/readyz'
-      path: '/readyz'
-      fullPath: '/readyz'
-      preLoaderRoute: typeof ReadyzRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/livez': {
-      id: '/livez'
-      path: '/livez'
-      fullPath: '/livez'
-      preLoaderRoute: typeof LivezRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -261,18 +247,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/livez': {
+      id: '/livez'
+      path: '/livez'
+      fullPath: '/livez'
+      preLoaderRoute: typeof LivezRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/runs/$runId': {
-      id: '/runs/$runId'
-      path: '/runs/$runId'
-      fullPath: '/runs/$runId'
-      preLoaderRoute: typeof RunsRunIdRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/readyz': {
+      id: '/readyz'
+      path: '/readyz'
+      fullPath: '/readyz'
+      preLoaderRoute: typeof ReadyzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/files': {
+      id: '/_app/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof AppFilesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/runs': {
+      id: '/_app/runs'
+      path: '/runs'
+      fullPath: '/runs'
+      preLoaderRoute: typeof AppRunsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/scan': {
+      id: '/api/scan'
+      path: '/api/scan'
+      fullPath: '/api/scan'
+      preLoaderRoute: typeof ApiScanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/status': {
@@ -282,26 +296,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/scan': {
-      id: '/api/scan'
-      path: '/api/scan'
-      fullPath: '/api/scan'
-      preLoaderRoute: typeof ApiScanRouteImport
+    '/runs/$runId': {
+      id: '/runs/$runId'
+      path: '/runs/$runId'
+      fullPath: '/runs/$runId'
+      preLoaderRoute: typeof RunsRunIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/runs': {
-      id: '/_app/runs'
-      path: '/runs'
-      fullPath: '/runs'
-      preLoaderRoute: typeof AppRunsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/files': {
-      id: '/_app/files'
-      path: '/files'
-      fullPath: '/files'
-      preLoaderRoute: typeof AppFilesRouteImport
-      parentRoute: typeof AppRoute
+    '/api/files/': {
+      id: '/api/files/'
+      path: '/api/files'
+      fullPath: '/api/files/'
+      preLoaderRoute: typeof ApiFilesIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/runs/': {
       id: '/api/runs/'
@@ -310,11 +317,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRunsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/files/': {
-      id: '/api/files/'
-      path: '/api/files'
-      fullPath: '/api/files/'
-      preLoaderRoute: typeof ApiFilesIndexRouteImport
+    '/api/files/$id/download': {
+      id: '/api/files/$id/download'
+      path: '/api/files/$id/download'
+      fullPath: '/api/files/$id/download'
+      preLoaderRoute: typeof ApiFilesIdDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/files/$id/upload': {
+      id: '/api/files/$id/upload'
+      path: '/api/files/$id/upload'
+      fullPath: '/api/files/$id/upload'
+      preLoaderRoute: typeof ApiFilesIdUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/runs/$runId/': {
@@ -329,20 +343,6 @@ declare module '@tanstack/react-router' {
       path: '/api/runs/$runId/upload'
       fullPath: '/api/runs/$runId/upload'
       preLoaderRoute: typeof ApiRunsRunIdUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/files/$id/upload': {
-      id: '/api/files/$id/upload'
-      path: '/api/files/$id/upload'
-      fullPath: '/api/files/$id/upload'
-      preLoaderRoute: typeof ApiFilesIdUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/files/$id/download': {
-      id: '/api/files/$id/download'
-      path: '/api/files/$id/download'
-      fullPath: '/api/files/$id/download'
-      preLoaderRoute: typeof ApiFilesIdDownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
   }

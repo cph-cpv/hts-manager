@@ -26,5 +26,5 @@ export function ensureWorkersStarted(config: Config): void {
   startUploader()
 
   if (config.fastqLinks.enabled) startFastqLinkWorker(config.fastqLinks)
-  startJobWorkers()
+  startJobWorkers(config)
 }

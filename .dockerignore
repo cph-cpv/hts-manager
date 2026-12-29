@@ -11,4 +11,3 @@ test
 *.db-wal
 .env
 .env.local
-plan.md

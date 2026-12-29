@@ -7,8 +7,7 @@
  * {@link file://./auth.ts}, that module's top-level `@tanstack/react-start/server`
  * import (server-only) would be dragged client-side and trip Start's import
  * protection. Isolated here, the compiler strips the `.server()` callback (and
- * with it the `hasValidSession` import), so nothing server-only leaks. See
- * plan.md (step 5).
+ * with it the `hasValidSession` import), so nothing server-only leaks.
  */
 import { redirect } from '@tanstack/react-router'
 import { createMiddleware } from '@tanstack/react-start'

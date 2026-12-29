@@ -2,13 +2,13 @@
  * Pure run-folder-name + filename parsing. No file reads (except `deriveRecord`,
  * which only does a single `fs.stat` for size). All sequencing metadata is
  * derived from the Illumina run-folder name and the FASTQ filename — nothing is
- * decompressed. See plan.md (steps 3-4) for the rationale.
+ * decompressed.
  */
 import { stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 
 /** Metadata parsed from an Illumina run-folder segment name. */
-export interface ParsedRunFolder {
+export type ParsedRunFolder = {
   /** ISO date (YYYY-MM-DD) from the leading 6-digit YYMMDD. */
   run_date: string
   /** First `_`-separated token of the tail. */
@@ -20,7 +20,7 @@ export interface ParsedRunFolder {
 }
 
 /** A scanned FASTQ file ready to be inserted into the `files` table. */
-export interface DerivedRecord extends ParsedRunFolder {
+export type DerivedRecord = ParsedRunFolder & {
   path: string
   name: string
   size: number

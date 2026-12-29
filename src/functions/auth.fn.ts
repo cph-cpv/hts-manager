@@ -2,7 +2,7 @@
  * Auth server functions: `login` mints a session on a correct PIN, `logout`
  * clears it, and `me` reports whether the current request is authenticated.
  * `me` is intentionally ungated (no {@link authMiddleware}) so the login page and
- * route loaders can branch on auth state. See plan.md (step 5).
+ * route loaders can branch on auth state.
  */
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'

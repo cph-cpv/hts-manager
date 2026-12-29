@@ -6,50 +6,26 @@ const RECONCILE_INTERVAL_MS = 30_000
 
 type EnabledFastqLinkConfig = Extract<FastqLinkConfig, { enabled: true }>
 
-type FastqLinkWorkerDependencies = {
-  reconcile?: typeof reconcileFastqLinks
-  schedule?: (callback: () => void, delayMs: number) => void
-  onError?: (error: unknown) => void
-}
-
 let started = false
 
-function scheduleTimeout(callback: () => void, delayMs: number): void {
-  const timer = setTimeout(callback, delayMs)
-  timer.unref()
-}
-
-async function reconcileLoop(
-  config: EnabledFastqLinkConfig,
-  reconcile: typeof reconcileFastqLinks,
-  schedule: (callback: () => void, delayMs: number) => void,
-  onError: (error: unknown) => void,
-): Promise<void> {
+async function reconcileLoop(config: EnabledFastqLinkConfig): Promise<void> {
   try {
-    await reconcile(config.sourcePath, config.destinationPath)
+    await reconcileFastqLinks(config.sourcePath, config.destinationPath)
   } catch (error) {
-    onError(error)
+    console.error('FASTQ link reconciliation failed', error)
+    Sentry.captureException(error)
   } finally {
-    schedule(
-      () => void reconcileLoop(config, reconcile, schedule, onError),
+    const timer = setTimeout(
+      () => void reconcileLoop(config),
       RECONCILE_INTERVAL_MS,
     )
+    timer.unref()
   }
 }
 
 /** Start periodic FASTQ link reconciliation once for this server process. */
-export function startFastqLinkWorker(
-  config: EnabledFastqLinkConfig,
-  {
-    reconcile = reconcileFastqLinks,
-    schedule = scheduleTimeout,
-    onError = (error) => {
-      console.error('FASTQ link reconciliation failed', error)
-      Sentry.captureException(error)
-    },
-  }: FastqLinkWorkerDependencies = {},
-): void {
+export function startFastqLinkWorker(config: EnabledFastqLinkConfig): void {
   if (started) return
   started = true
-  void reconcileLoop(config, reconcile, schedule, onError)
+  void reconcileLoop(config)
 }

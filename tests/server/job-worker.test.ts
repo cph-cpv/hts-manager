@@ -141,8 +141,20 @@ test('spawns and serially runs every supported job kind', async () => {
       },
       async () => {},
     )
+    db.prepare(
+      `INSERT INTO jobs (id, kind, payload, state, created_at, finished_at)
+       VALUES (1000, 'discover', '{}', 'complete', @old, @old),
+              (1001, 'discover', '{}', 'complete', @recent, @recent)`,
+    ).run({
+      old: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString(),
+      recent: new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString(),
+    })
     startJobWorkers(startRegistry)
     startJobWorkers(startRegistry)
+    assert.deepEqual(
+      db.prepare('SELECT id FROM jobs WHERE id >= 1000').all(),
+      [{ id: 1001 }],
+    )
     assert.equal(starts, 1)
     assert.deepEqual(
       interrupted.map((job) => db

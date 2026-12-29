@@ -2,6 +2,7 @@
 import * as Sentry from '@sentry/tanstackstart-react'
 import {
   claimJob,
+  deleteFinishedJobs,
   type JobKind,
   type JobRow,
   failInterruptedJobs,
@@ -112,6 +113,11 @@ export function createJobRegistry(config: Config): JobRegistry {
 /** Fixed cadence for spawning and checking for newly queued work. */
 const POLL_INTERVAL_MS = 30_000
 
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000
+
+/** How long finished jobs are kept. */
+const JOB_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+
 let started = false
 
 function errorMessage(error: unknown): string {
@@ -164,14 +170,27 @@ export async function runNextJob(
   return true
 }
 
-function schedule(nextCycle: () => Promise<void>): void {
-  const timer = setTimeout(() => void nextCycle(), POLL_INTERVAL_MS)
+function schedule(
+  nextCycle: () => void | Promise<void>,
+  delayMs: number,
+): void {
+  const timer = setTimeout(() => void nextCycle(), delayMs)
   timer.unref()
+}
+
+function cleanupLoop(): void {
+  try {
+    deleteFinishedJobs(new Date(Date.now() - JOB_RETENTION_MS).toISOString())
+  } catch (error) {
+    console.error('job cleanup failed', error)
+    Sentry.captureException(error)
+  }
+  schedule(cleanupLoop, CLEANUP_INTERVAL_MS)
 }
 
 async function spawnerLoop(registry: JobRegistry): Promise<void> {
   await runJobSpawners(registry)
-  schedule(() => spawnerLoop(registry))
+  schedule(() => spawnerLoop(registry), POLL_INTERVAL_MS)
 }
 
 async function runnerLoop(registry: JobRegistry): Promise<void> {
@@ -184,15 +203,16 @@ async function runnerLoop(registry: JobRegistry): Promise<void> {
     console.error('job runner failed', error)
     Sentry.captureException(error)
   }
-  schedule(() => runnerLoop(registry))
+  schedule(() => runnerLoop(registry), POLL_INTERVAL_MS)
 }
 
-/** Start the spawner and universal runner loops once for this server process. */
+/** Start the cleanup, spawner and universal runner loops once for this server process. */
 export function startJobWorkers(registry?: JobRegistry): void {
   if (started) return
   const jobRegistry = registry ?? createJobRegistry(getConfig())
   failInterruptedJobs()
   started = true
+  cleanupLoop()
   if (jobRegistry.size) {
     void spawnerLoop(jobRegistry)
     void runnerLoop(jobRegistry)

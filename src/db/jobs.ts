@@ -196,3 +196,31 @@ export function failInterruptedJobs(): void {
     }
   })()
 }
+
+/**
+ * Delete jobs that finished before the cutoff and return how many were deleted.
+ *
+ * The newest error for each target is kept because it supplies the blocking
+ * reason of a run or analysis. The newest finished scan is kept because it
+ * supplies the last scan time.
+ */
+export function deleteFinishedJobs(finishedBefore: string): number {
+  return getDb()
+    .prepare(
+      `DELETE FROM jobs
+        WHERE state IN ('complete', 'error')
+          AND finished_at < ?
+          AND id NOT IN (
+            SELECT MAX(id) FROM jobs
+             WHERE state = 'error' AND target_type IS NOT NULL
+             GROUP BY target_type, target_id
+          )
+          AND id NOT IN (
+            SELECT id FROM jobs
+             WHERE kind = 'scan' AND state IN ('complete', 'error')
+             ORDER BY finished_at DESC, id DESC
+             LIMIT 1
+          )`,
+    )
+    .run(finishedBefore).changes
+}

@@ -115,7 +115,7 @@ function escapeLike(value: string): string {
 }
 
 /** WHERE fragment hiding `Undetermined_*` files unless explicitly included. */
-function undeterminedClause(includeUndetermined: boolean): string {
+export function undeterminedClause(includeUndetermined: boolean): string {
   return includeUndetermined ? '' : " AND name NOT LIKE 'Undetermined\\_%' ESCAPE '\\'"
 }
 

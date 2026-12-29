@@ -8,13 +8,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { FILE_SORT_KEYS } from '~/db/files'
 import { listFiles } from '~/functions/files'
-import { createApiHandler } from '~/server/api'
+import { booleanParam, createApiHandler } from '~/server/api'
 
 const listFilesQuery = z.object({
   q: z.string().optional(),
-  includeUndetermined: z
-    .stringbool({ truthy: ['true'], falsy: ['false'] })
-    .optional(),
+  includeUndetermined: booleanParam.optional(),
   sort: z.enum(FILE_SORT_KEYS).optional(),
   dir: z.enum(['asc', 'desc']).optional(),
   limit: z.coerce.number().int().min(1).max(500).optional(),

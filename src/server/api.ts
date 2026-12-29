@@ -88,3 +88,5 @@ export function createApiHandler(
 /** Positive integer id from a path parameter. */
 export const idParam = z.coerce.number().int().positive()
 
+/** Boolean query parameter: exactly `true` or `false`. */
+export const booleanParam = z.stringbool({ truthy: ['true'], falsy: ['false'] })

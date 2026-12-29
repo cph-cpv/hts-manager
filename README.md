@@ -147,9 +147,15 @@ the API returns `401`.
 | `POST` | `/api/scan` | Queues a scan of `HTSM_SCAN_PATH`. Returns `{ "queued": boolean, "reason"?: "already-waiting" \| "no-scan-path" }`. |
 | `GET` | `/api/runs` | Lists all runs, newest first, with file counts. |
 | `GET` | `/api/runs/{runId}` | Gets one run with its analyses and files. |
-| `POST` | `/api/runs/{runId}/upload` | Queues all files in the run that are not uploaded. Returns `{ "queued": number }`. |
+| `POST` | `/api/runs/{runId}/upload` | Queues all files in the run that are not uploaded. Ignores `Undetermined_*` files by default. Returns `{ "queued": number }`. |
 | `GET` | `/api/files` | Searches files. Returns `{ "files": [...], "total": number }`. |
 | `POST` | `/api/files/{id}/upload` | Queues one file for upload. Returns `{ "ok": boolean }`. `ok` is `false` when the file is already queued or uploading. |
+
+`POST /api/runs/{runId}/upload` accepts this query parameter:
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `includeUndetermined` | `false` | Set to `true` to also queue `Undetermined_*` files. |
 
 `GET /api/files` accepts these query parameters:
 

@@ -170,7 +170,24 @@ describe('run upload button', () => {
       .element(screen.getByRole('button', { name: 'Queued', exact: true }))
       .toBeVisible()
     await expect.element(button).toBeDisabled()
-    expect(requestRunUpload).toHaveBeenCalledExactlyOnceWith({ data: { runId: 1 } })
+    expect(requestRunUpload).toHaveBeenCalledExactlyOnceWith({
+      data: { runId: 1, includeUndetermined: false },
+    })
+  })
+
+  test('includes undetermined files only when they are selected', async () => {
+    serveRun({ files: [createFile({ name: 'Undetermined_S0_L001_R1_001.fastq.gz' })] })
+    vi.mocked(requestRunUpload).mockResolvedValue({ queued: 1 })
+    const screen = await renderRunPage()
+    const button = screen.getByRole('button', { name: 'Upload Run' })
+    await expect.element(button).toBeDisabled()
+
+    await screen.getByRole('button', { name: 'Undetermined', exact: true }).click()
+    await button.click()
+
+    expect(requestRunUpload).toHaveBeenCalledExactlyOnceWith({
+      data: { runId: 1, includeUndetermined: true },
+    })
   })
 })
 

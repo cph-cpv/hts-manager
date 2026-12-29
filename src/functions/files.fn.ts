@@ -50,15 +50,20 @@ export const getRun = createServerFn({ method: 'GET' })
   .validator((data: unknown) => runInput.parse(data))
   .handler(async ({ data }): Promise<GetRunResult> => getRunWorkflow(data.runId))
 
+const runUploadInput = runInput.extend({
+  includeUndetermined: z.boolean().optional(),
+})
+
 /**
- * Queue every not-yet-uploaded file in a run (whole-run upload). Returns how many
+ * Queue every not-yet-uploaded file in a run (whole-run upload), ignoring
+ * `Undetermined_*` files unless `includeUndetermined` is set. Returns how many
  * files were newly queued. The startup plugin runs the uploader that drains them.
  */
 export const requestRunUpload = createServerFn({ method: 'POST' })
   .middleware([authMiddleware])
-  .validator((data: unknown) => runInput.parse(data))
+  .validator((data: unknown) => runUploadInput.parse(data))
   .handler(async ({ data }) => ({
-    queued: requestUploadForRunRows(data.runId),
+    queued: requestUploadForRunRows(data.runId, data.includeUndetermined),
   }))
 
 const requestUploadInput = z.object({ id: z.number().int().positive() })

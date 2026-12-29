@@ -1,6 +1,6 @@
 /** Database operations for the file upload lifecycle. */
 import { getDb } from './db'
-import type { FileRow } from './files'
+import { undeterminedClause, type FileRow } from './files'
 import { nowIso } from './utils'
 
 /** Live queue depth for the upload indicator. */
@@ -51,10 +51,14 @@ export function requestUpload(id: number): boolean {
 /**
  * Queue every not-yet-uploaded file in a run for upload (whole-run upload button):
  * mark them requested + `queued` and clear any prior error and retry state.
- * Already-uploaded, queued, uploading, and missing rows are left alone. Returns
- * the number of files newly queued.
+ * Already-uploaded, queued, uploading, and missing rows are left alone, and so are
+ * `Undetermined_*` reads unless explicitly included. Returns the number of files
+ * newly queued.
  */
-export function requestUploadForRun(runId: number): number {
+export function requestUploadForRun(
+  runId: number,
+  includeUndetermined = false,
+): number {
   const info = getDb()
     .prepare(
       `UPDATE files
@@ -63,7 +67,7 @@ export function requestUploadForRun(runId: number): number {
         WHERE run_id = ?
           AND uploaded = 0
           AND missing = 0
-          AND upload_status NOT IN ('queued', 'uploading')`,
+          AND upload_status NOT IN ('queued', 'uploading')${undeterminedClause(includeUndetermined)}`,
     )
     .run(runId)
   return info.changes

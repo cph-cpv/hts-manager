@@ -10,6 +10,14 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   plugins: [tailwindcss(), viteReact()],
+  // Tests mock the server function modules, which import Start. Start fails to
+  // load without its plugin, so do not pre-bundle or pre-transform it.
+  optimizeDeps: {
+    exclude: ['@tanstack/react-start'],
+  },
+  server: {
+    preTransformRequests: false,
+  },
   test: {
     include: ['tests/components/**/*.test.tsx'],
     setupFiles: ['./tests/components/setup.ts'],

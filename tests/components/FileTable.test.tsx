@@ -4,35 +4,7 @@ import { render } from 'vitest-browser-react'
 import { DEFAULT_COLUMN_VISIBILITY } from '~/components/ColumnToggle'
 import { DEFAULT_FILE_SORT, FileTable, sortFiles } from '~/components/FileTable'
 import type { FileWithRun, UploadStatus } from '~/db/files'
-
-function createFile(overrides: Partial<FileWithRun> = {}): FileWithRun {
-  return {
-    id: 1,
-    run_id: 1,
-    analysis_id: null,
-    path: '/reads/sample.fastq.gz',
-    name: 'sample.fastq.gz',
-    size: 100,
-    lane: 'L001',
-    missing: 0,
-    upload_requested: 0,
-    uploaded: 0,
-    upload_status: 'idle',
-    upload_error: null,
-    upload_attempts: 0,
-    upload_next_attempt_at: null,
-    virtool_upload_id: null,
-    uploaded_at: null,
-    first_seen_at: '2026-09-01T00:00:00.000Z',
-    last_scanned_at: '2026-09-01T00:00:00.000Z',
-    run_date: '2026-09-01',
-    run_folder: '260901_NS123_0001_FLOW',
-    instrument: 'NS123',
-    run_number: '0001',
-    flowcell: 'FLOW',
-    ...overrides,
-  }
-}
+import { createFile } from './utils'
 
 function renderFile(
   file: FileWithRun,

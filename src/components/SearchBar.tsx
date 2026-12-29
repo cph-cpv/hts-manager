@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SearchIcon } from 'lucide-react'
 import { Input } from '~/components/ui/input'
 
 /**
  * Debounced name search. Owns the raw input text and emits the trimmed value to
  * `onSearch` after a short pause so typing doesn't fire a query per keystroke.
+ * Emits only when the value changes, so callers can reset pagination on search.
  */
 export function SearchBar({
   onSearch,
@@ -14,9 +15,15 @@ export function SearchBar({
   delayMs?: number
 }) {
   const [text, setText] = useState('')
+  const lastSearch = useRef('')
 
   useEffect(() => {
-    const handle = setTimeout(() => onSearch(text.trim()), delayMs)
+    const search = text.trim()
+    if (search === lastSearch.current) return
+    const handle = setTimeout(() => {
+      lastSearch.current = search
+      onSearch(search)
+    }, delayMs)
     return () => clearTimeout(handle)
   }, [text, delayMs, onSearch])
 

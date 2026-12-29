@@ -1,8 +1,7 @@
 /**
  * Pure, reusable scan core. Walks the run folders directly under a scan root,
  * indexes the FASTQ files inside them, and reconciles the `missing` flag. Used
- * by both the background scanner worker (`src/server/jobs/scanner.ts`) and the
- * optional `scan` CLI — there is no scan logic anywhere else.
+ * by the scan job handler (`src/server/jobs/scanner.ts`).
  *
  * Analysis ownership is recognized below each immediate analysis directory.
  * The generic fallback never enters the top-level `Analysis` subtree, so an
@@ -22,7 +21,7 @@ import { upsertScannedRun } from '../db/runs'
 import { collectAnalysisFastqs } from './analysis'
 
 /** Live progress reported during a scan (for the top-bar scanning indicator). */
-export interface ScanProgress {
+export type ScanProgress = {
   /** FASTQ files visited so far (both new and already-known). */
   processed: number
   /** New rows inserted so far. */
@@ -30,7 +29,7 @@ export interface ScanProgress {
 }
 
 /** Summary returned when a scan completes. */
-export interface ScanResult {
+export type ScanResult = {
   /** New rows inserted. */
   added: number
   /** FASTQ files visited without inserting a new row. */

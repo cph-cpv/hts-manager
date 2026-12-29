@@ -1,7 +1,7 @@
 /**
  * File-list server functions. `listFiles` powers the searchable, paginated table;
  * `requestUpload` queues a single file when its row button is pressed. Both gate on
- * {@link authMiddleware}. See plan.md (step 8).
+ * {@link authMiddleware}.
  */
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'

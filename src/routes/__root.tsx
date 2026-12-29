@@ -13,7 +13,7 @@ import { getClientSentryConfig } from '~/functions/sentry.fn'
 import { initClientSentry } from '~/lib/sentry'
 import appCss from '~/styles/app.css?url'
 
-export interface RouterContext {
+export type RouterContext = {
   queryClient: QueryClient
 }
 

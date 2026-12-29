@@ -3,8 +3,9 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { setImmediate } from 'node:timers/promises'
 
-test('spawns and serially runs every supported job kind', async () => {
+test('spawns and serially runs every supported job kind', async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'htsm-job-worker-'))
   process.env.HTSM_DB_PATH = join(directory, 'hts-manager.db')
   process.env.HTSM_PIN = 'test'
@@ -127,20 +128,11 @@ test('spawns and serially runs every supported job kind', async () => {
       'discover',
     ])
 
-    let starts = 0
     const interrupted = [claimJob(['discover'])!]
     for (const kind of ['copy-run', 'copy-analysis', 'remove'] as const) {
       enqueueJob({ kind })
       interrupted.push(claimJob([kind])!)
     }
-    const startRegistry = new JobRegistry()
-    startRegistry.register(
-      'remove',
-      async () => {
-        starts += 1
-      },
-      async () => {},
-    )
     db.prepare(
       `INSERT INTO jobs (id, kind, payload, state, created_at, finished_at)
        VALUES (1000, 'discover', '{}', 'complete', @old, @old),
@@ -149,13 +141,25 @@ test('spawns and serially runs every supported job kind', async () => {
       old: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString(),
       recent: new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString(),
     })
-    startJobWorkers(startRegistry)
-    startJobWorkers(startRegistry)
+    const timers = t.mock.method(globalThis, 'setTimeout')
+    const countTimers = (delayMs: number) =>
+      timers.mock.calls.filter((call) => call.arguments[1] === delayMs).length
+    const scanConfig = readConfig({ ...auth, HTSM_SCAN_PATH: destinationPath })
+    startJobWorkers(scanConfig)
+    startJobWorkers(scanConfig)
+
+    // The spawner and runner loops each schedule their next cycle when idle.
+    while (countTimers(30_000) < 2) await setImmediate()
+    assert.equal(countTimers(30_000), 2)
+    assert.equal(countTimers(60 * 60 * 1000), 1)
     assert.deepEqual(
-      db.prepare('SELECT id FROM jobs WHERE id >= 1000').all(),
+      db.prepare('SELECT id FROM jobs WHERE id IN (1000, 1001)').all(),
       [{ id: 1001 }],
     )
-    assert.equal(starts, 1)
+    assert.deepEqual(
+      db.prepare("SELECT state FROM jobs WHERE kind = 'scan'").all(),
+      [{ state: 'complete' }],
+    )
     assert.deepEqual(
       interrupted.map((job) => db
         .prepare('SELECT state, error_message FROM jobs WHERE id = ?')

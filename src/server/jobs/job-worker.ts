@@ -13,7 +13,7 @@ import {
   queueCompletedRunCopies,
 } from '../../db/transfer'
 import { queueScheduledScanJob } from '../../db/scan-jobs'
-import { getConfig, type Config } from '../config'
+import type { Config } from '../config'
 import { discoverSourceRuns } from './discovery'
 import {
   handleCopyAnalysisJob,
@@ -207,14 +207,14 @@ async function runnerLoop(registry: JobRegistry): Promise<void> {
 }
 
 /** Start the cleanup, spawner and universal runner loops once for this server process. */
-export function startJobWorkers(registry?: JobRegistry): void {
+export function startJobWorkers(config: Config): void {
   if (started) return
-  const jobRegistry = registry ?? createJobRegistry(getConfig())
+  const registry = createJobRegistry(config)
   failInterruptedJobs()
   started = true
   cleanupLoop()
-  if (jobRegistry.size) {
-    void spawnerLoop(jobRegistry)
-    void runnerLoop(jobRegistry)
+  if (registry.size) {
+    void spawnerLoop(registry)
+    void runnerLoop(registry)
   }
 }

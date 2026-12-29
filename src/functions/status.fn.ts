@@ -2,7 +2,7 @@
  * Status server functions. `getStatus` returns the combined scanner + uploader +
  * counts snapshot polled by the top bar; `requestScan` triggers a manual "Scan
  * now". Both gate on {@link authMiddleware}; background workers are started by
- * the Nitro startup plugin. See plan.md (step 7).
+ * the Nitro startup plugin.
  */
 import { createServerFn } from '@tanstack/react-start'
 import { authMiddleware } from '../server/auth-middleware'

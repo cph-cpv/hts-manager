@@ -9,8 +9,7 @@ hts-manager: internal tool to index Illumina sequencing reads (`*.fastq.gz` /
 Start (React 19, Router + Query), TypeScript, Vite, better-sqlite3, zod,
 undici, Tailwind CSS v4 + shadcn/ui. Package manager: pnpm, Node 24.
 
-See [`README.md`](./README.md) for setup/configuration and
-[`plan.md`](./plan.md) for original design and rationale.
+See [`README.md`](./README.md) for setup and configuration.
 
 ## Commands
 
@@ -59,7 +58,8 @@ There is no lint script. Run `pnpm typecheck`, `pnpm test` and
 
 - `src/routes/` — TanStack Router routes/pages.
 - `src/functions/` — server functions (e.g. `files.fn.ts`).
-- `src/db/` — schema (`schema.ts`) and queries (`queries.ts`), better-sqlite3.
+- `src/db/` — better-sqlite3 connection (`db.ts`), queries by domain (e.g. `files.ts`,
+  `runs.ts`), and schema migrations (`migrations/`).
 - `src/scan/` — run-folder scanning + filename/run-metadata parsing.
 - `src/server/` — server-only setup (auth middleware, uploader worker).
 - `src/components/` — React components, `src/components/ui/` for shadcn/ui.

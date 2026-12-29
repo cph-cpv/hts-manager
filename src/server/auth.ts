@@ -6,7 +6,7 @@
  * The cookie is `htsm_session = <value>.<sig>` where `sig` is the base64url
  * HMAC-SHA256 of `value` keyed by `HTSM_SESSION_SECRET`. `value` is opaque random
  * bytes — it carries no data; possessing a valid signature is the whole proof,
- * since only the server (holding the secret) can mint one. See plan.md (step 5).
+ * since only the server (holding the secret) can mint one.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
